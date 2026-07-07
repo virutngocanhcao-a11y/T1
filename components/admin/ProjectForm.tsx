@@ -32,6 +32,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [note, setNote] = useState(initial?.note ?? "");
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +67,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     setUploading(true);
+    setUploadError(null);
     const uploaded: string[] = [];
     for (const file of Array.from(files)) {
       const form = new FormData();
@@ -74,10 +76,14 @@ export default function ProjectForm({ initial, projectId }: Props) {
       if (res.ok) {
         const data = await res.json();
         uploaded.push(data.url);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setUploadError(data.error ?? "Upload ảnh thất bại.");
       }
     }
     setImages((prev) => [...prev, ...uploaded]);
     setUploading(false);
+    e.target.value = "";
   }
 
   function removeImage(url: string) {
@@ -254,6 +260,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
         <label className="block text-sm font-medium mb-1">Hình ảnh</label>
         <input type="file" accept="image/*" multiple onChange={handleFileChange} className="text-sm" />
         {uploading && <p className="text-xs text-slate-400 mt-1">Đang upload...</p>}
+        {uploadError && <p className="text-xs text-red-500 mt-1">{uploadError}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
           {images.map((url) => (
             <div key={url} className="relative">
