@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, COUNTRIES, MEMBERS, STATUSES } from "@/lib/constants";
 import type { ProjectDTO } from "@/lib/types";
@@ -9,6 +9,8 @@ type Props = {
   initial?: ProjectDTO & { startDateValue?: string; endDateValue?: string };
   projectId?: string;
 };
+
+const CUSTOM_COUNTRIES_KEY = "t1_custom_countries";
 
 export default function ProjectForm({ initial, projectId }: Props) {
   const router = useRouter();
@@ -22,11 +24,37 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [address, setAddress] = useState(initial?.address ?? "");
   const [region, setRegion] = useState(initial?.region ?? "");
   const [country, setCountry] = useState(initial?.country ?? COUNTRIES[0]);
+  const [customCountries, setCustomCountries] = useState<string[]>([]);
+  const [addingCountry, setAddingCountry] = useState(false);
+  const [newCountry, setNewCountry] = useState("");
   const [note, setNote] = useState(initial?.note ?? "");
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(CUSTOM_COUNTRIES_KEY);
+    if (stored) setCustomCountries(JSON.parse(stored));
+  }, []);
+
+  const countryOptions = [...COUNTRIES, ...customCountries.filter((c) => !(COUNTRIES as readonly string[]).includes(c))];
+
+  function handleAddCountry() {
+    const value = newCountry.trim();
+    if (!value) {
+      setAddingCountry(false);
+      return;
+    }
+    if (!countryOptions.includes(value)) {
+      const updated = [...customCountries, value];
+      setCustomCountries(updated);
+      localStorage.setItem(CUSTOM_COUNTRIES_KEY, JSON.stringify(updated));
+    }
+    setCountry(value);
+    setNewCountry("");
+    setAddingCountry(false);
+  }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -148,11 +176,50 @@ export default function ProjectForm({ initial, projectId }: Props) {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Country tab</label>
-          <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-            {COUNTRIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          {addingCountry ? (
+            <div className="flex gap-2">
+              <input
+                autoFocus
+                value={newCountry}
+                onChange={(e) => setNewCountry(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddCountry();
+                  }
+                  if (e.key === "Escape") {
+                    setAddingCountry(false);
+                    setNewCountry("");
+                  }
+                }}
+                placeholder="Tên country mới"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleAddCountry}
+                className="shrink-0 rounded-lg bg-brand-blue text-white text-sm px-3"
+              >
+                OK
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                {countryOptions.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setAddingCountry(true)}
+                title="Thêm country mới"
+                className="shrink-0 w-9 h-9 rounded-lg border border-brand-cyan/40 text-brand-blue font-bold hover:bg-brand-cyan/10"
+              >
+                +
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

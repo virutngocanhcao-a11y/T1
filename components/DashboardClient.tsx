@@ -75,10 +75,21 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold">T1</div>
           <nav className="flex gap-5 text-sm font-medium text-slate-600">
-            <span className="text-slate-900">Home</span>
-            <span>Project</span>
-            <span>Archive</span>
-            <span>Contact</span>
+            <button
+              onClick={() => setCategory(null)}
+              className={category === null ? "text-slate-900 font-semibold" : "hover:text-slate-900"}
+            >
+              Tất cả
+            </button>
+            {CATEGORIES.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategory(category === c ? null : c)}
+                className={category === c ? "text-brand-blue font-semibold" : "hover:text-slate-900"}
+              >
+                {c}
+              </button>
+            ))}
           </nav>
         </div>
         <input
@@ -102,7 +113,6 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       </div>
 
       <div className="flex flex-wrap gap-4 mb-6">
-        <FilterGroup title="Categories" options={CATEGORIES} value={category as any} onChange={setCategory} />
         <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
         <FilterGroup title="Region" options={COUNTRIES} value={country as any} onChange={setCountry} />
