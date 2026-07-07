@@ -1,0 +1,37 @@
+// Local dev uses SQLite (zero setup). Before deploying to Vercel:
+// 1) Create a Postgres database in the Vercel dashboard (Storage tab, powered by Neon)
+// 2) Change provider below to "postgresql"
+// 3) Set DATABASE_URL to the connection string Vercel gives you
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id         String    @id @default(cuid())
+  name       String
+  organizer  String?
+  members    String // comma-separated tags, e.g. "Faker" or "Faker,Keria" or "T1"
+  category   String // LED | BOOTH | PROMO | GOM
+  status     String // RUNNING | UPCOMING | END
+  startDate  DateTime?
+  endDate    DateTime?
+  timeLabel  String? // raw free-text time range kept for display when dates can't be parsed
+  address    String?
+  region     String // province/city or KR/China/USA label
+  country    String // Vietnam | KR | China | USA (top-level tab)
+  note       String?
+  images     String? // JSON-encoded array of image URLs
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+}

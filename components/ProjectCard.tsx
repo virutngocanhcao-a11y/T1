@@ -1,0 +1,42 @@
+import type { ProjectDTO } from "@/lib/types";
+
+const STATUS_STYLE: Record<string, string> = {
+  RUNNING: "bg-brand-cyan text-white",
+  UPCOMING: "bg-amber-400 text-white",
+  END: "bg-slate-300 text-slate-700",
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  RUNNING: "Running",
+  UPCOMING: "Upcoming",
+  END: "End",
+};
+
+export default function ProjectCard({ project }: { project: ProjectDTO }) {
+  const cover = project.images[0];
+  return (
+    <div className="rounded-2xl border border-brand-cyan/30 bg-white shadow-card overflow-hidden flex flex-col">
+      <div className="h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt={project.name} className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-slate-400 text-sm">Chưa có ảnh</span>
+        )}
+      </div>
+      <div className="p-4 flex flex-col gap-2 flex-1">
+        <h3 className="font-bold text-sm leading-snug uppercase line-clamp-2">{project.name}</h3>
+        {project.organizer && (
+          <p className="text-xs text-slate-500">Organizer: {project.organizer}</p>
+        )}
+        {project.address && <p className="text-xs text-slate-500 line-clamp-1">{project.address}</p>}
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <span className="text-xs font-medium text-slate-600">{project.region}</span>
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_STYLE[project.status] ?? "bg-slate-200"}`}>
+            {STATUS_LABEL[project.status] ?? project.status}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

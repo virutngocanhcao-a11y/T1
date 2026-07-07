@@ -1,0 +1,25 @@
+import { prisma } from "@/lib/prisma";
+import DashboardClient from "@/components/DashboardClient";
+import type { ProjectDTO } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const projects = await prisma.project.findMany({ orderBy: { startDate: "desc" } });
+  const dtos: ProjectDTO[] = projects.map((p) => ({
+    id: p.id,
+    name: p.name,
+    organizer: p.organizer,
+    members: p.members,
+    category: p.category,
+    status: p.status,
+    timeLabel: p.timeLabel,
+    address: p.address,
+    region: p.region,
+    country: p.country,
+    note: p.note,
+    images: p.images ? JSON.parse(p.images) : [],
+  }));
+
+  return <DashboardClient projects={dtos} />;
+}
