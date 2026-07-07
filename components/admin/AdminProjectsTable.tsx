@@ -31,7 +31,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             <tr key={p.id} className="border-t border-slate-100">
               <td className="px-4 py-3 font-medium max-w-xs truncate">{p.name}</td>
               <td className="px-4 py-3">{p.members}</td>
-              <td className="px-4 py-3">{p.category}</td>
+              <td className="px-4 py-3">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
               <td className="px-4 py-3">{p.status}</td>
               <td className="px-4 py-3">{p.region}</td>
               <td className="px-4 py-3 text-right whitespace-nowrap">

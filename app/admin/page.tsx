@@ -14,6 +14,7 @@ export default async function AdminHomePage() {
     organizer: p.organizer,
     members: p.members,
     category: p.category,
+    promoType: p.promoType,
     status: p.status,
     timeLabel: p.timeLabel,
     address: p.address,

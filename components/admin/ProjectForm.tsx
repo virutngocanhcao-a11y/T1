@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, COUNTRIES, MEMBERS, STATUSES } from "@/lib/constants";
+import { CATEGORIES, COUNTRIES, MEMBERS, PROMO_TYPES, STATUSES } from "@/lib/constants";
 import type { ProjectDTO } from "@/lib/types";
 
 type Props = {
@@ -18,6 +18,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [organizer, setOrganizer] = useState(initial?.organizer ?? "");
   const [members, setMembers] = useState(initial?.members ?? MEMBERS[0]);
   const [category, setCategory] = useState(initial?.category ?? CATEGORIES[0]);
+  const [promoType, setPromoType] = useState(initial?.promoType ?? PROMO_TYPES[0]);
   const [status, setStatus] = useState(initial?.status ?? STATUSES[0]);
   const [startDate, setStartDate] = useState(initial?.startDateValue ?? "");
   const [endDate, setEndDate] = useState(initial?.endDateValue ?? "");
@@ -87,6 +88,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       organizer,
       members,
       category,
+      promoType: category === "PROMO" ? promoType : null,
       status,
       startDate: startDate || null,
       endDate: endDate || null,
@@ -143,6 +145,17 @@ export default function ProjectForm({ initial, projectId }: Props) {
           </select>
         </div>
       </div>
+
+      {category === "PROMO" && (
+        <div>
+          <label className="block text-sm font-medium mb-1">Loại PROMO</label>
+          <select value={promoType} onChange={(e) => setPromoType(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            {PROMO_TYPES.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <div>

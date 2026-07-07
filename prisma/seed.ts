@@ -1,80 +1,201 @@
 import { PrismaClient } from "@prisma/client";
+import fs from "fs";
+import path from "path";
 import { computeStatus } from "../lib/constants";
 
 const prisma = new PrismaClient();
 
-function d(dmy: string) {
-  const [day, month, year] = dmy.split("/").map(Number);
-  return new Date(Date.UTC(year, month - 1, day));
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += c;
+      }
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\r") {
+      // skip
+    } else if (c === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
 }
 
-function countryFor(region: string) {
-  if (region === "KR") return "KR";
-  if (region === "China") return "China";
-  if (region === "USA") return "USA";
+function parseDateRange(raw: string): { start: Date | null; end: Date | null } {
+  const matches = [...raw.matchAll(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/g)];
+  if (matches.length === 0) return { start: null, end: null };
+  const toDate = (m: RegExpMatchArray) => {
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = m[3] ? Number(m[3]) : 2026;
+    return new Date(Date.UTC(year, month - 1, day));
+  };
+  const start = toDate(matches[0]);
+  const end = toDate(matches[matches.length - 1]);
+  return { start, end };
+}
+
+function countryFor(region: string): string {
+  const r = region.toUpperCase();
+  if (r.includes("KR") || r.includes("SEOUL") || r.includes("KOREA")) return "KR";
+  if (r.includes("CHINA") || r.includes("CHONGQING") || r.includes("XINYANG") || r.includes("TRUNG QUỐC")) return "China";
+  if (r.includes("USA") || r.includes("NEW YORK")) return "USA";
   return "Vietnam";
 }
 
-type Row = {
+function clean(v: string | undefined): string {
+  return (v ?? "").trim();
+}
+
+type SeedRow = {
   name: string;
-  organizer: string;
+  organizer: string | null;
   members: string;
-  start: string;
-  end?: string;
-  address?: string;
+  category: string;
+  promoType: string | null;
+  timeLabel: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
+  address: string | null;
   region: string;
+  country: string;
+  note: string | null;
 };
 
-// Imported from the T1 fan-project tracking Google Sheet (first batch, Feb-May 2026).
-const rows: Row[] = [
-  { name: "AETERNUS - For Keria's 6th Debut Anniversary", organizer: "Đội quần bông cùng Ryu Min cún", members: "Keria", start: "01/02/2026", end: "15/02/2026", address: "Sinchon Station Line 2, Seoul", region: "KR" },
-  { name: "AETERNUS - For Keria's 6th Debut Anniversary", organizer: "Đội quần bông cùng Ryu Min cún", members: "Keria", start: "05/02/2026", end: "11/02/2026", address: "Hongik University Station, Seoul", region: "KR" },
-  { name: "ONEIRIC - Oner 5th Debut Anniversary Project", organizer: "stavocie", members: "Oner", start: "16/02/2026", end: "21/02/2026", address: "66 Nguyễn Huệ, Q.1, TP. Hồ Chí Minh", region: "HCM" },
-  { name: "ONEIRIC - LED Screen at Hongdae Subway Station", organizer: "stavocie", members: "Oner", start: "18/02/2026", end: "24/02/2026", address: "Hongdae Ipgu Station, Seoul", region: "KR" },
-  { name: "LED PROJECT – 5 năm, một hành trình của Oner", organizer: "whthnim.here", members: "Oner", start: "16/02/2026", end: "01/03/2026", address: "Gangnam-gu Office Station, Seoul", region: "KR" },
-  { name: "Oner 5th Debut", organizer: "whthnim.here", members: "Oner", start: "07/03/2026", address: "12Bis Nguyễn Huệ", region: "HCM" },
-  { name: "Keria 6th Debut", organizer: "ryuniverse", members: "Keria", start: "08/03/2026", address: "66 Nguyễn Huệ, TP.HCM", region: "HCM" },
-  { name: "The best is yet to come", organizer: "maychemhatde", members: "Doran", start: "15/03/2026", address: "Vincom Metropolis, 29 Liễu Giai", region: "Hà Nội" },
-  { name: "Faker — Still The Sun: Act I The Dawn", organizer: "pamnguyen__", members: "Faker", start: "22/03/2026", address: "12Bis Nguyễn Huệ", region: "HCM" },
-  { name: "Faker – 13 Years of Legends", organizer: "dojunienuna", members: "Faker", start: "21/03/2026", end: "28/03/2026", address: "Sảnh Hoàng Mai – AEON Mall Huế", region: "Huế" },
-  { name: "Faker 13th Debut: For the Sun's Splendor", organizer: "Orynn's Call", members: "Faker", start: "05/04/2026", address: "12Bis Nguyễn Huệ", region: "HCM" },
-  { name: "Faker 13th Debut: For the Sun's Splendor", organizer: "Orynn's Call", members: "Faker", start: "05/04/2026", address: "191 Bà Triệu, Hai Bà Trưng, Hà Nội", region: "Hà Nội" },
-  { name: "Faker 13th Debut: For the Sun's Splendor", organizer: "Orynn's Call", members: "Faker", start: "05/04/2026", address: "44 Trần Phú, Nha Trang", region: "Nha Trang" },
-  { name: "Faker 13th Debut: For the Sun's Splendor", organizer: "Orynn's Call", members: "Faker", start: "05/04/2026", address: "59 Phan Đình Phùng, Cần Thơ", region: "Cần Thơ" },
-  { name: "Faker 13th Debut: For the Sun's Splendor", organizer: "Orynn's Call", members: "Faker", start: "05/04/2026", address: "02-04 Cầu Đất, Hải Phòng", region: "Hải Phòng" },
-  { name: "13 Years a Name That Built a Legacy", organizer: "i_since_2.01.3", members: "Faker", start: "05/04/2026", address: "66 Tràng Tiền, Hoàn Kiếm, Hà Nội", region: "Hà Nội" },
-  { name: "LED Indoor Hongdae", organizer: "Always, uri-team", members: "Faker", start: "02/04/2026", end: "08/04/2026", address: "Hongik University Station, Seoul", region: "KR" },
-  { name: "Dự án sinh nhật tuổi 30 - LSH: Love Sanghyeok", organizer: "Orynn's Call", members: "Faker", start: "07/05/2026", region: "KR" },
-  { name: "Faker's Glorious 30th – Vincom Liễu Giai", organizer: "glorious.may_ & mirodophile_chuu", members: "Faker", start: "09/05/2026", address: "Vincom Liễu Giai, Ba Đình, Hà Nội", region: "Hà Nội" },
-  { name: "Faker 30th Birthday - Times Square LED", organizer: "Faker, My Era", members: "Faker", start: "07/05/2026", address: "1560 Broadway, New York", region: "USA" },
-  { name: "Faker Birthday: LED Đà Nẵng", organizer: "uriteammm", members: "Faker", start: "07/05/2026", address: "01 Nguyễn Văn Linh, Cầu Rồng, Đà Nẵng", region: "Đà Nẵng" },
-  { name: "Faker Birthday: LED Trùng Khánh", organizer: "uriteammm", members: "Faker", start: "07/05/2026", address: "Liyang Xixi Mall, Chongqing", region: "China" },
-  { name: "Chặng 8 - LED Outdoor tại Hàn Quốc", organizer: "orynnscall", members: "Faker", start: "07/05/2026", address: "Yeoksam Building, Gangnam, Seoul", region: "KR" },
-];
+function loadLed(): SeedRow[] {
+  const text = fs.readFileSync(path.join(__dirname, "seed-data/led.csv"), "utf8");
+  const rows = parseCsv(text).slice(2); // skip legend row + header row
+  const result: SeedRow[] = [];
+  for (const r of rows) {
+    const [, stt, , timeRaw, name, by, , mem, , , address, region] = r;
+    if (!clean(stt) || !clean(name)) continue;
+    const { start, end } = parseDateRange(clean(timeRaw));
+    const regionClean = clean(region);
+    result.push({
+      name: clean(name),
+      organizer: clean(by) || null,
+      members: clean(mem) || "T1",
+      category: "LED",
+      promoType: null,
+      timeLabel: clean(timeRaw) || null,
+      startDate: start,
+      endDate: end,
+      address: clean(address) || null,
+      region: regionClean,
+      country: countryFor(regionClean),
+      note: null,
+    });
+  }
+  return result;
+}
+
+function loadBooth(): SeedRow[] {
+  const text = fs.readFileSync(path.join(__dirname, "seed-data/booth.csv"), "utf8");
+  const rows = parseCsv(text).slice(4); // skip 2 legend rows + header row
+  const result: SeedRow[] = [];
+  for (const r of rows) {
+    const [, stt, , timeRaw, boothType, projectBy, , member, note, gift, giftNote, gia] = r;
+    if (!clean(stt)) continue;
+    const { start, end } = parseDateRange(clean(timeRaw));
+    const name = clean(boothType) && clean(projectBy) ? `${clean(boothType)} — ${clean(projectBy)}` : clean(boothType) || clean(projectBy);
+    if (!name) continue;
+    const noteParts = [clean(note), clean(gift) && `Gift: ${clean(gift)}`, clean(giftNote), clean(gia) && `Giá: ${clean(gia)}`].filter(Boolean);
+    result.push({
+      name,
+      organizer: clean(projectBy) || null,
+      members: clean(member) || "T1",
+      category: "BOOTH",
+      promoType: null,
+      timeLabel: clean(timeRaw) || null,
+      startDate: start,
+      endDate: end,
+      address: null,
+      region: "",
+      country: "Vietnam",
+      note: noteParts.length ? noteParts.join(" | ") : null,
+    });
+  }
+  return result;
+}
+
+function loadPromo(): SeedRow[] {
+  const text = fs.readFileSync(path.join(__dirname, "seed-data/promo.csv"), "utf8");
+  const rows = parseCsv(text).slice(4); // skip 2 legend rows + header row
+  const result: SeedRow[] = [];
+  for (const r of rows) {
+    const [, stt, , timeRaw, name, by, , genre, member, note, platform, , region] = r;
+    if (!clean(stt) || !clean(name)) continue;
+    const { start, end } = parseDateRange(clean(timeRaw));
+    const regionClean = clean(region);
+    const noteParts = [clean(note), clean(platform) && `Platform: ${clean(platform)}`].filter(Boolean);
+    result.push({
+      name: clean(name),
+      organizer: clean(by) || null,
+      members: clean(member) || "T1",
+      category: "PROMO",
+      promoType: clean(genre) || null,
+      timeLabel: clean(timeRaw) || null,
+      startDate: start,
+      endDate: end,
+      address: null,
+      region: regionClean,
+      country: countryFor(regionClean),
+      note: noteParts.length ? noteParts.join(" | ") : null,
+    });
+  }
+  return result;
+}
 
 async function main() {
+  const rows = [...loadLed(), ...loadBooth(), ...loadPromo()];
+
   await prisma.project.deleteMany();
   for (const r of rows) {
-    const startDate = d(r.start);
-    const endDate = r.end ? d(r.end) : startDate;
     await prisma.project.create({
       data: {
         name: r.name,
         organizer: r.organizer,
         members: r.members,
-        category: "LED",
-        status: computeStatus(startDate, endDate),
-        startDate,
-        endDate,
-        timeLabel: r.end ? `${r.start} - ${r.end}` : r.start,
+        category: r.category,
+        promoType: r.promoType,
+        status: computeStatus(r.startDate, r.endDate),
+        startDate: r.startDate,
+        endDate: r.endDate,
+        timeLabel: r.timeLabel,
         address: r.address,
         region: r.region,
-        country: countryFor(r.region),
+        country: r.country,
+        note: r.note,
         images: JSON.stringify([]),
       },
     });
   }
-  console.log(`Seeded ${rows.length} projects.`);
+  console.log(`Seeded ${rows.length} projects (LED: ${loadLed().length}, BOOTH: ${loadBooth().length}, PROMO: ${loadPromo().length}).`);
 }
 
 main().finally(() => prisma.$disconnect());

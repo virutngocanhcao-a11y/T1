@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
       organizer: body.organizer || null,
       members: body.members,
       category: body.category,
+      promoType: body.category === "PROMO" ? body.promoType || null : null,
       status: body.status || computeStatus(startDate, endDate),
       startDate,
       endDate,

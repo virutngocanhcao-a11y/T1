@@ -30,6 +30,11 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
           <p className="text-xs text-slate-500">Organizer: {project.organizer}</p>
         )}
         {project.address && <p className="text-xs text-slate-500 line-clamp-1">{project.address}</p>}
+        {project.promoType && (
+          <span className="self-start text-[11px] font-medium px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue">
+            {project.promoType}
+          </span>
+        )}
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="text-xs font-medium text-slate-600">{project.region}</span>
           <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_STYLE[project.status] ?? "bg-slate-200"}`}>

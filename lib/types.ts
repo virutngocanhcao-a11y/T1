@@ -4,6 +4,7 @@ export type ProjectDTO = {
   organizer: string | null;
   members: string;
   category: string;
+  promoType: string | null;
   status: string;
   timeLabel: string | null;
   address: string | null;

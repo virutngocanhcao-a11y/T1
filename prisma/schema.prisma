@@ -16,7 +16,8 @@ model Project {
   name       String
   organizer  String?
   members    String // comma-separated tags, e.g. "Faker" or "Faker,Keria" or "T1"
-  category   String // LED | BOOTH | PROMO | GOM
+  category   String // LED | BOOTH | PROMO
+  promoType  String? // only set when category = PROMO: ADS IG | News Paper | TVC | Metro | ADS BOOTH
   status     String // RUNNING | UPCOMING | END
   startDate  DateTime?
   endDate    DateTime?

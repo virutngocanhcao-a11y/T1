@@ -12,6 +12,7 @@ export default async function HomePage() {
     organizer: p.organizer,
     members: p.members,
     category: p.category,
+    promoType: p.promoType,
     status: p.status,
     timeLabel: p.timeLabel,
     address: p.address,

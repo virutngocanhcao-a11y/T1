@@ -20,6 +20,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       organizer: body.organizer || null,
       members: body.members,
       category: body.category,
+      promoType: body.category === "PROMO" ? body.promoType || null : null,
       status: body.status || computeStatus(startDate, endDate),
       startDate,
       endDate,
