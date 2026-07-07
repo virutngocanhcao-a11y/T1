@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ProjectDTO } from "@/lib/types";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -15,7 +16,10 @@ const STATUS_LABEL: Record<string, string> = {
 export default function ProjectCard({ project }: { project: ProjectDTO }) {
   const cover = project.images[0];
   return (
-    <div className="rounded-2xl border border-brand-cyan/30 bg-white shadow-card overflow-hidden flex flex-col">
+    <Link
+      href={`/project/${project.id}`}
+      className="rounded-2xl border border-brand-cyan/30 bg-white shadow-card overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-transform"
+    >
       <div className="h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -42,6 +46,6 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

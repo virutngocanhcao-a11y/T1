@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import DashboardClient from "@/components/DashboardClient";
 import type { ProjectDTO } from "@/lib/types";
+import { computeStatus } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function HomePage() {
     members: p.members,
     category: p.category,
     promoType: p.promoType,
-    status: p.status,
+    status: computeStatus(p.startDate, p.endDate),
     timeLabel: p.timeLabel,
     address: p.address,
     region: p.region,

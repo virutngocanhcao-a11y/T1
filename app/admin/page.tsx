@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminProjectsTable from "@/components/admin/AdminProjectsTable";
 import type { ProjectDTO } from "@/lib/types";
+import { computeStatus } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function AdminHomePage() {
     members: p.members,
     category: p.category,
     promoType: p.promoType,
-    status: p.status,
+    status: computeStatus(p.startDate, p.endDate),
     timeLabel: p.timeLabel,
     address: p.address,
     region: p.region,

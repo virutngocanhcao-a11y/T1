@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, COUNTRIES, MEMBERS, PROMO_TYPES, STATUSES } from "@/lib/constants";
+import { CATEGORIES, computeStatus, COUNTRIES, MEMBERS, PROMO_TYPES } from "@/lib/constants";
 import type { ProjectDTO } from "@/lib/types";
 
 type Props = {
@@ -19,7 +19,6 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [members, setMembers] = useState(initial?.members ?? MEMBERS[0]);
   const [category, setCategory] = useState(initial?.category ?? CATEGORIES[0]);
   const [promoType, setPromoType] = useState(initial?.promoType ?? PROMO_TYPES[0]);
-  const [status, setStatus] = useState(initial?.status ?? STATUSES[0]);
   const [startDate, setStartDate] = useState(initial?.startDateValue ?? "");
   const [endDate, setEndDate] = useState(initial?.endDateValue ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
@@ -89,7 +88,6 @@ export default function ProjectForm({ initial, projectId }: Props) {
       members,
       category,
       promoType: category === "PROMO" ? promoType : null,
-      status,
       startDate: startDate || null,
       endDate: endDate || null,
       timeLabel: startDate && endDate && startDate !== endDate ? `${startDate} - ${endDate}` : startDate,
@@ -169,12 +167,10 @@ export default function ProjectForm({ initial, projectId }: Props) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Status</label>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
+        <label className="block text-sm font-medium mb-1">Status (tự động theo ngày)</label>
+        <span className="inline-block text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+          {computeStatus(startDate ? new Date(startDate) : null, endDate ? new Date(endDate) : null)}
+        </span>
       </div>
 
       <div>
