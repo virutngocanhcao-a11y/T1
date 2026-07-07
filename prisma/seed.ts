@@ -62,10 +62,14 @@ function parseDateRange(raw: string): { start: Date | null; end: Date | null } {
 
 function countryFor(region: string): string {
   const r = region.toUpperCase();
-  if (r.includes("KR") || r.includes("SEOUL") || r.includes("KOREA")) return "KR";
-  if (r.includes("CHINA") || r.includes("CHONGQING") || r.includes("XINYANG") || r.includes("TRUNG QUỐC")) return "China";
-  if (r.includes("USA") || r.includes("NEW YORK")) return "USA";
-  return "Vietnam";
+  const countries: string[] = [];
+  if (r.includes("KR") || r.includes("SEOUL") || r.includes("KOREA")) countries.push("KR");
+  if (r.includes("CHINA") || r.includes("CHONGQING") || r.includes("XINYANG") || r.includes("TRUNG QUỐC")) countries.push("China");
+  if (r.includes("USA") || r.includes("NEW YORK")) countries.push("USA");
+  if (countries.length === 0 || r.includes("VN") || /HCM|HÀ NỘI|HA NOI|ĐÀ NẴNG|DA NANG|CẦN THƠ|CAN THO|HUẾ|HUE|HẢI PHÒNG|HAI PHONG|NHA TRANG|THANH HOÁ|THANH HOA|VIETNAM/.test(r)) {
+    countries.push("Vietnam");
+  }
+  return countries.join(", ");
 }
 
 function clean(v: string | undefined): string {

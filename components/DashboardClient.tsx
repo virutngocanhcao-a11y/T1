@@ -61,7 +61,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       if (category && p.category !== category) return false;
       if (member && !p.members.split(",").map((m) => m.trim()).includes(member)) return false;
       if (status && p.status !== status) return false;
-      if (country && p.country !== country) return false;
+      if (country && !p.country.split(",").map((c) => c.trim()).includes(country)) return false;
       if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });

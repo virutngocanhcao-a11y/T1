@@ -23,7 +23,9 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [endDate, setEndDate] = useState(initial?.endDateValue ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
   const [region, setRegion] = useState(initial?.region ?? "");
-  const [country, setCountry] = useState(initial?.country ?? COUNTRIES[0]);
+  const [countries, setCountries] = useState<string[]>(
+    initial?.country ? initial.country.split(",").map((c) => c.trim()).filter(Boolean) : [COUNTRIES[0]]
+  );
   const [customCountries, setCustomCountries] = useState<string[]>([]);
   const [addingCountry, setAddingCountry] = useState(false);
   const [newCountry, setNewCountry] = useState("");
@@ -40,6 +42,10 @@ export default function ProjectForm({ initial, projectId }: Props) {
 
   const countryOptions = [...COUNTRIES, ...customCountries.filter((c) => !(COUNTRIES as readonly string[]).includes(c))];
 
+  function toggleCountry(c: string) {
+    setCountries((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+  }
+
   function handleAddCountry() {
     const value = newCountry.trim();
     if (!value) {
@@ -51,7 +57,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       setCustomCountries(updated);
       localStorage.setItem(CUSTOM_COUNTRIES_KEY, JSON.stringify(updated));
     }
-    setCountry(value);
+    setCountries((prev) => (prev.includes(value) ? prev : [...prev, value]));
     setNewCountry("");
     setAddingCountry(false);
   }
@@ -93,7 +99,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       timeLabel: startDate && endDate && startDate !== endDate ? `${startDate} - ${endDate}` : startDate,
       address,
       region,
-      country,
+      country: countries.join(", "),
       note,
       images,
     };
@@ -184,51 +190,58 @@ export default function ProjectForm({ initial, projectId }: Props) {
           <input required value={region} onChange={(e) => setRegion(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Country tab</label>
-          {addingCountry ? (
-            <div className="flex gap-2">
-              <input
-                autoFocus
-                value={newCountry}
-                onChange={(e) => setNewCountry(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddCountry();
-                  }
-                  if (e.key === "Escape") {
-                    setAddingCountry(false);
-                    setNewCountry("");
-                  }
-                }}
-                placeholder="Tên country mới"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onClick={handleAddCountry}
-                className="shrink-0 rounded-lg bg-brand-blue text-white text-sm px-3"
-              >
-                OK
-              </button>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                {countryOptions.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+          <label className="block text-sm font-medium mb-1">Country tab (chọn được nhiều nước)</label>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
+            {countryOptions.map((c) => {
+              const active = countries.includes(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => toggleCountry(c)}
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                    active ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {c}
+                </button>
+              );
+            })}
+
+            {addingCountry ? (
+              <div className="flex gap-1">
+                <input
+                  autoFocus
+                  value={newCountry}
+                  onChange={(e) => setNewCountry(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddCountry();
+                    }
+                    if (e.key === "Escape") {
+                      setAddingCountry(false);
+                      setNewCountry("");
+                    }
+                  }}
+                  placeholder="Tên country mới"
+                  className="rounded-lg border border-slate-200 px-2 py-1 text-xs w-32"
+                />
+                <button type="button" onClick={handleAddCountry} className="rounded-lg bg-brand-blue text-white text-xs px-2">
+                  OK
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
                 onClick={() => setAddingCountry(true)}
                 title="Thêm country mới"
-                className="shrink-0 w-9 h-9 rounded-lg border border-brand-cyan/40 text-brand-blue font-bold hover:bg-brand-cyan/10"
+                className="w-7 h-7 rounded-full border border-brand-cyan/40 text-brand-blue font-bold hover:bg-brand-cyan/10"
               >
                 +
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
