@@ -107,7 +107,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
             Total Projects: <b>{projects.length}</b>
           </span>
           <span className="rounded-full border border-brand-cyan/40 bg-white px-4 py-1.5">
-            Active LEDs: <b>{activeLeds}</b>
+            Active: <b>{activeLeds}</b>
           </span>
         </div>
       </div>
