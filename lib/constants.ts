@@ -13,8 +13,12 @@ export type Country = (typeof COUNTRIES)[number];
 export function computeStatus(startDate: Date | null, endDate: Date | null): Status {
   const now = new Date();
   const start = startDate ?? endDate;
-  const end = endDate ?? startDate;
-  if (!start || !end) return "END";
+  const endRaw = endDate ?? startDate;
+  if (!start || !endRaw) return "END";
+  // Dates come from date-only inputs (stored as UTC midnight), so treat the
+  // end date as inclusive through the end of that day rather than its start.
+  const end = new Date(endRaw);
+  end.setUTCHours(23, 59, 59, 999);
   if (now < start) return "UPCOMING";
   if (now > end) return "END";
   return "RUNNING";
