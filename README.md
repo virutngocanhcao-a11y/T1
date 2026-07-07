@@ -2,27 +2,32 @@
 
 Dashboard công khai + trang admin quản lý các fan project của T1, dữ liệu gốc từ Google Sheet.
 
+Database: Postgres (Neon), dùng chung một DB cho cả local dev và production trên Vercel.
+
 ## Chạy local
 
 ```bash
 npm install
-npm run db:push   # tạo file SQLite dev.db theo schema
-npm run db:seed    # nạp dữ liệu mẫu
 npm run dev
+```
+
+`.env` đã trỏ sẵn tới DB Neon dùng chung với production — không cần cài Postgres local. Nếu cần tạo lại bảng hoặc seed lại dữ liệu:
+
+```bash
+npx prisma db push   # đồng bộ schema lên Postgres
+npm run db:seed       # xoá sạch và nạp lại 303 project từ prisma/seed-data/*.csv
 ```
 
 Truy cập:
 - Dashboard: http://localhost:3000
 - Admin: http://localhost:3000/admin/login (email/mật khẩu lấy từ `.env`, mặc định `admin@t1.local` / `changeme123`)
 
-## Trước khi deploy lên Vercel
+## Deploy lên Vercel
 
-1. Vào Vercel Dashboard → Storage → **Create Database** → chọn Postgres (Neon). Vercel tự inject `DATABASE_URL`.
-2. Mở `prisma/schema.prisma`, đổi `provider = "sqlite"` thành `provider = "postgresql"`.
-3. Vào Vercel Dashboard → Storage → **Create Blob Store** để bật upload ảnh thật (nếu không có, ảnh sẽ lưu tạm vào ổ đĩa local — không dùng được trên Vercel).
-4. Set biến môi trường trong Vercel Project Settings: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` (chuỗi ngẫu nhiên dài), `BLOB_READ_WRITE_TOKEN` (Vercel tự tạo khi bạn tạo Blob Store).
-5. Chạy `npx prisma db push` một lần để tạo bảng trên Postgres (có thể chạy qua Vercel CLI hoặc trong post-deploy).
+1. Trong Vercel Project Settings → Environment Variables, đảm bảo có: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (Vercel tự thêm khi bạn tạo Postgres Storage và connect vào project), cùng `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+2. Vào Vercel Dashboard → Storage → **Create Blob Store** để bật upload ảnh thật (nếu không có, ảnh sẽ lưu tạm vào ổ đĩa local — không dùng được trên Vercel vì filesystem không thường trực). Sau khi tạo, thêm biến `BLOB_READ_WRITE_TOKEN` nếu chưa tự động có.
+3. Push code lên `main`, Vercel tự build và deploy.
 
 ## Cấu trúc dữ liệu
 
-Xem `prisma/schema.prisma` — mỗi project có: tên, organizer, member (Faker/Oner/Keria/Doran/Peyz/DUO/TRIO/T1), category (LED/BOOTH/PROMO/GOM — chọn tay), status (RUNNING/UPCOMING/END — tự tính theo ngày), khu vực, country tab (Vietnam/KR/China/USA), địa chỉ, ảnh.
+Xem `prisma/schema.prisma` — mỗi project có: tên, organizer, member (Faker/Oner/Keria/Doran/Peyz/DUO/TRIO/T1), category (LED/BOOTH/PROMO), promoType (chỉ khi category = PROMO), status (RUNNING/UPCOMING/END — tự tính theo ngày, không sửa tay), khu vực, country tab (có thể chọn nhiều: Vietnam/KR/China/USA), địa chỉ, ảnh.
