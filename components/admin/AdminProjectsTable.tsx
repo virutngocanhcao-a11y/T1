@@ -13,6 +13,8 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [member, setMember] = useState("");
+  const [month, setMonth] = useState("");
+  const [day, setDay] = useState("");
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
@@ -20,9 +22,27 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
       if (status && p.status !== status) return false;
       if (member && !p.members.split(",").map((m) => m.trim()).includes(member)) return false;
       if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
+      if (month) {
+        const start = p.startDate ? new Date(p.startDate) : null;
+        if (!start || start.getUTCMonth() + 1 !== Number(month)) return false;
+      }
+      if (day) {
+        const target = new Date(day + "T00:00:00Z").getTime();
+        const start = p.startDate ? new Date(p.startDate).getTime() : null;
+        const end = p.endDate ? new Date(p.endDate).getTime() : start;
+        if (start === null || target < start || target > (end ?? start)) return false;
+      }
       return true;
     });
-  }, [projects, category, status, member, search]);
+  }, [projects, category, status, member, search, month, day]);
+
+  const availableMonths = useMemo(() => {
+    const months = new Set<number>();
+    for (const p of projects) {
+      if (p.startDate) months.add(new Date(p.startDate).getUTCMonth() + 1);
+    }
+    return [...months].sort((a, b) => a - b);
+  }, [projects]);
 
   async function handleDelete(id: string) {
     if (!confirm("Xoá project này?")) return;
@@ -57,6 +77,30 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             <option key={m} value={m}>{m}</option>
           ))}
         </select>
+        <select value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+          <option value="">Tất cả tháng</option>
+          {availableMonths.map((m) => (
+            <option key={m} value={m}>Tháng {m}</option>
+          ))}
+        </select>
+        <input
+          type="date"
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
+        />
+        {(month || day) && (
+          <button
+            type="button"
+            onClick={() => {
+              setMonth("");
+              setDay("");
+            }}
+            className="text-sm text-slate-500 hover:text-red-500 px-2"
+          >
+            Xoá lọc ngày
+          </button>
+        )}
       </div>
 
       <div className="rounded-2xl border border-brand-cyan/30 bg-white overflow-hidden">
