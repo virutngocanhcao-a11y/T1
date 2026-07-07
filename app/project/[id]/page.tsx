@@ -2,21 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { computeStatus } from "@/lib/constants";
+import { STATUS_LABEL, STATUS_STYLE } from "@/lib/statusStyle";
 import ProjectGallery from "@/components/ProjectGallery";
 
-export const dynamic = "force-dynamic";
-
-const STATUS_STYLE: Record<string, string> = {
-  RUNNING: "bg-brand-cyan text-white",
-  UPCOMING: "bg-amber-400 text-white",
-  END: "bg-slate-300 text-slate-700",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  RUNNING: "Running",
-  UPCOMING: "Upcoming",
-  END: "End",
-};
+export const revalidate = 60;
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { computeStatus } from "@/lib/constants";
 
@@ -30,5 +31,6 @@ export async function POST(req: NextRequest) {
       images: JSON.stringify(body.images ?? []),
     },
   });
+  revalidatePath("/");
   return NextResponse.json(project, { status: 201 });
 }

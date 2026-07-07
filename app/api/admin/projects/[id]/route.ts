@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { computeStatus } from "@/lib/constants";
 
@@ -36,11 +37,15 @@ export async function PUT(req: NextRequest, { params }: Params) {
       images: JSON.stringify(body.images ?? []),
     },
   });
+  revalidatePath("/");
+  revalidatePath(`/project/${id}`);
   return NextResponse.json(project);
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const { id } = await params;
   await prisma.project.delete({ where: { id } });
+  revalidatePath("/");
+  revalidatePath(`/project/${id}`);
   return NextResponse.json({ ok: true });
 }

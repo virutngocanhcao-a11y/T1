@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AdminHeader from "@/components/admin/AdminHeader";
 import ProjectForm from "@/components/admin/ProjectForm";
+import { toProjectDTO } from "@/lib/toProjectDTO";
 
 function toDateInputValue(date: Date | null) {
   if (!date) return "";
@@ -20,21 +21,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
       <ProjectForm
         projectId={p.id}
         initial={{
-          id: p.id,
-          name: p.name,
-          organizer: p.organizer,
-          members: p.members,
-          category: p.category,
-          promoType: p.promoType,
-          status: p.status,
-          startDate: p.startDate ? p.startDate.toISOString() : null,
-          endDate: p.endDate ? p.endDate.toISOString() : null,
-          timeLabel: p.timeLabel,
-          address: p.address,
-          region: p.region,
-          country: p.country,
-          note: p.note,
-          images: p.images ? JSON.parse(p.images) : [],
+          ...toProjectDTO(p),
           startDateValue: toDateInputValue(p.startDate),
           endDateValue: toDateInputValue(p.endDate),
         }}

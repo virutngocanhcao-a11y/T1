@@ -1,18 +1,7 @@
 import Link from "next/link";
 import type { ProjectDTO } from "@/lib/types";
 import { formatDateTag } from "@/lib/date";
-
-const STATUS_STYLE: Record<string, string> = {
-  RUNNING: "bg-brand-cyan text-white",
-  UPCOMING: "bg-amber-400 text-white",
-  END: "bg-slate-300 text-slate-700",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  RUNNING: "Running",
-  UPCOMING: "Upcoming",
-  END: "End",
-};
+import { STATUS_LABEL, STATUS_STYLE } from "@/lib/statusStyle";
 
 export default function ProjectCard({ project }: { project: ProjectDTO }) {
   const cover = project.images[0];

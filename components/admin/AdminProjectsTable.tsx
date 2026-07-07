@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, MEMBERS, STATUSES } from "@/lib/constants";
 import { dayLabel, monthLabel } from "@/lib/date";
+import { matchesFilters } from "@/lib/filterProjects";
 
 export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[] }) {
   const router = useRouter();
@@ -18,10 +19,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
-      if (category && p.category !== category) return false;
-      if (status && p.status !== status) return false;
-      if (member && !p.members.split(",").map((m) => m.trim()).includes(member)) return false;
-      if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
+      if (!matchesFilters(p, { category, status, member, search })) return false;
       if (month) {
         const start = p.startDate ? new Date(p.startDate) : null;
         if (!start || start.getUTCMonth() + 1 !== Number(month)) return false;
