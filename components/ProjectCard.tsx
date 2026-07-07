@@ -38,7 +38,7 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
       <div className="p-4 flex flex-col gap-2 flex-1">
         <h3 className="font-bold text-sm leading-snug uppercase line-clamp-2">{project.name}</h3>
         {project.organizer && (
-          <p className="text-xs text-slate-500">Organizer: {project.organizer}</p>
+          <p className="text-xs text-slate-500">Project by: {project.organizer}</p>
         )}
         {project.address && <p className="text-xs text-slate-500 line-clamp-1">{project.address}</p>}
         {project.promoType && (

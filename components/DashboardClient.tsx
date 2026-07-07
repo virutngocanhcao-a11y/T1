@@ -67,7 +67,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
     });
   }, [projects, category, member, status, country, search]);
 
-  const activeLeds = projects.filter((p) => p.status === "RUNNING").length;
+  const activeLeds = filtered.filter((p) => p.status === "RUNNING").length;
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
@@ -104,7 +104,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
         <h1 className="text-3xl font-bold">T1 2026 Fan Project Archive</h1>
         <div className="flex gap-2 text-sm">
           <span className="rounded-full border border-brand-cyan/40 bg-white px-4 py-1.5">
-            Total Projects: <b>{projects.length}</b>
+            Total Projects: <b>{filtered.length}</b>
           </span>
           <span className="rounded-full border border-brand-cyan/40 bg-white px-4 py-1.5">
             Active: <b>{activeLeds}</b>

@@ -55,7 +55,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <div className="mt-4 grid sm:grid-cols-2 gap-4 text-sm text-slate-600">
             {p.organizer && (
               <div>
-                <span className="font-semibold text-slate-800">Organizer: </span>
+                <span className="font-semibold text-slate-800">Project by: </span>
                 {p.organizer}
               </div>
             )}

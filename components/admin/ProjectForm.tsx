@@ -133,7 +133,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Organizer (By)</label>
+        <label className="block text-sm font-medium mb-1">Project by</label>
         <input value={organizer} onChange={(e) => setOrganizer(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
       </div>
 
