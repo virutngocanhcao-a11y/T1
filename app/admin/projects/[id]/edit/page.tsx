@@ -8,8 +8,9 @@ function toDateInputValue(date: Date | null) {
   return date.toISOString().slice(0, 10);
 }
 
-export default async function EditProjectPage({ params }: { params: { id: string } }) {
-  const p = await prisma.project.findUnique({ where: { id: params.id } });
+export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = await prisma.project.findUnique({ where: { id } });
   if (!p) notFound();
 
   return (
@@ -26,6 +27,8 @@ export default async function EditProjectPage({ params }: { params: { id: string
           category: p.category,
           promoType: p.promoType,
           status: p.status,
+          startDate: p.startDate ? p.startDate.toISOString() : null,
+          endDate: p.endDate ? p.endDate.toISOString() : null,
           timeLabel: p.timeLabel,
           address: p.address,
           region: p.region,

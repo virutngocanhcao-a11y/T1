@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { computeStatus } from "@/lib/constants";
+import ProjectGallery from "@/components/ProjectGallery";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +18,9 @@ const STATUS_LABEL: Record<string, string> = {
   END: "End",
 };
 
-export default async function ProjectDetailPage({ params }: { params: { id: string } }) {
-  const p = await prisma.project.findUnique({ where: { id: params.id } });
+export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = await prisma.project.findUnique({ where: { id } });
   if (!p) notFound();
 
   const status = computeStatus(p.startDate, p.endDate);
@@ -35,14 +37,7 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
       </Link>
 
       <div className="mt-4 rounded-2xl border border-brand-cyan/30 bg-white overflow-hidden shadow-card">
-        {images.length > 0 ? (
-          <div className="h-72 bg-slate-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={images[0]} alt={p.name} className="w-full h-full object-cover" />
-          </div>
-        ) : (
-          <div className="h-40 bg-slate-100 flex items-center justify-center text-slate-400 text-sm">Chưa có ảnh</div>
-        )}
+        <ProjectGallery images={images} name={p.name} />
 
         <div className="p-6">
           <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -95,17 +90,6 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
             </div>
           )}
 
-          {images.length > 0 && (
-            <div className="mt-6">
-              <h2 className="font-semibold text-slate-800 mb-2">Hình ảnh</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {images.map((url) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={url} src={url} alt="" className="w-full h-32 object-cover rounded-lg border border-slate-200" />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

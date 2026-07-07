@@ -6,6 +6,8 @@ export type ProjectDTO = {
   category: string;
   promoType: string | null;
   status: string;
+  startDate: string | null;
+  endDate: string | null;
   timeLabel: string | null;
   address: string | null;
   region: string;

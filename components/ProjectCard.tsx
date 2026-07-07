@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ProjectDTO } from "@/lib/types";
+import { formatDateTag } from "@/lib/date";
 
 const STATUS_STYLE: Record<string, string> = {
   RUNNING: "bg-brand-cyan text-white",
@@ -15,17 +16,23 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function ProjectCard({ project }: { project: ProjectDTO }) {
   const cover = project.images[0];
+  const dateTag = formatDateTag(project.startDate, project.endDate);
   return (
     <Link
       href={`/project/${project.id}`}
       className="rounded-2xl border border-brand-cyan/30 bg-white shadow-card overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-transform"
     >
-      <div className="h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
+      <div className="relative h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt={project.name} className="w-full h-full object-cover" />
         ) : (
           <span className="text-slate-400 text-sm">Chưa có ảnh</span>
+        )}
+        {dateTag && (
+          <span className="absolute top-2 left-2 text-[11px] font-semibold px-2 py-1 rounded-full bg-black/60 text-white backdrop-blur-sm">
+            {dateTag}
+          </span>
         )}
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">

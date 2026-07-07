@@ -17,6 +17,8 @@ export default async function AdminHomePage() {
     category: p.category,
     promoType: p.promoType,
     status: computeStatus(p.startDate, p.endDate),
+    startDate: p.startDate ? p.startDate.toISOString() : null,
+    endDate: p.endDate ? p.endDate.toISOString() : null,
     timeLabel: p.timeLabel,
     address: p.address,
     region: p.region,
