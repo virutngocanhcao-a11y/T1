@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteSignature from "@/components/SiteSignature";
 
 export const metadata: Metadata = {
   title: "T1 Fan Project Archive",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body>
+        <SiteSignature />
+        {children}
+      </body>
     </html>
   );
 }
