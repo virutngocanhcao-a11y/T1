@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import FilterGroup from "./FilterGroup";
+import VisitorCounter from "./VisitorCounter";
 import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, COUNTRIES, MEMBERS, STATUSES } from "@/lib/constants";
 import { matchesFilters } from "@/lib/filterProjects";
@@ -110,6 +111,8 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
           <p className="col-span-full text-center text-slate-400 py-12">Không có project nào khớp bộ lọc.</p>
         )}
       </div>
+
+      <VisitorCounter />
     </div>
   );
 }

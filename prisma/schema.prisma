@@ -34,3 +34,11 @@ model AdminUser {
   email        String @unique
   passwordHash String
 }
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String // which page was viewed, e.g. "/" or "/project/xyz"
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

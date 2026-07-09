@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { computeStatus } from "@/lib/constants";
 import { STATUS_LABEL, STATUS_STYLE } from "@/lib/statusStyle";
 import ProjectGallery from "@/components/ProjectGallery";
+import VisitorCounter from "@/components/VisitorCounter";
 
 export const revalidate = 60;
 
@@ -81,6 +82,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         </div>
       </div>
+
+      <VisitorCounter />
     </div>
   );
 }
