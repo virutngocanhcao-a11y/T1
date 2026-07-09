@@ -19,5 +19,6 @@ export function toProjectDTO(p: Project): ProjectDTO {
     country: p.country,
     note: p.note,
     images: p.images ? JSON.parse(p.images) : [],
+    hidden: p.hidden,
   };
 }

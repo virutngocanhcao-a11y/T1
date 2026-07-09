@@ -14,4 +14,5 @@ export type ProjectDTO = {
   country: string;
   note: string | null;
   images: string[];
+  hidden: boolean;
 };

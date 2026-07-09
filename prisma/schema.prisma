@@ -24,6 +24,7 @@ model Project {
   country    String // Vietnam | KR | China | USA (top-level tab)
   note       String?
   images     String? // JSON-encoded array of image URLs
+  hidden     Boolean   @default(false) // manually hidden by admin, excluded from public site
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 }

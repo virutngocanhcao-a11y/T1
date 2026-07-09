@@ -42,6 +42,18 @@ export async function PUT(req: NextRequest, { params }: Params) {
   return NextResponse.json(project);
 }
 
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const body = await req.json();
+  const project = await prisma.project.update({
+    where: { id },
+    data: { hidden: Boolean(body.hidden) },
+  });
+  revalidatePath("/");
+  revalidatePath(`/project/${id}`);
+  return NextResponse.json(project);
+}
+
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const { id } = await params;
   await prisma.project.delete({ where: { id } });

@@ -16,10 +16,14 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   const [member, setMember] = useState("");
   const [month, setMonth] = useState("");
   const [day, setDay] = useState("");
+  const [visibility, setVisibility] = useState("");
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
       if (!matchesFilters(p, { category, status, member, search })) return false;
+      if (visibility === "visible" && p.hidden) return false;
+      if (visibility === "hidden" && !p.hidden) return false;
       if (month) {
         const start = p.startDate ? new Date(p.startDate) : null;
         if (!start || start.getUTCMonth() + 1 !== Number(month)) return false;
@@ -32,7 +36,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
       }
       return true;
     });
-  }, [projects, category, status, member, search, month, day]);
+  }, [projects, category, status, member, search, month, day, visibility]);
 
   const availableMonths = useMemo(() => {
     const months = new Set<number>();
@@ -45,6 +49,17 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   async function handleDelete(id: string) {
     if (!confirm("Xoá project này?")) return;
     await fetch(`/api/admin/projects/${id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  async function handleToggleHidden(p: ProjectDTO) {
+    setTogglingId(p.id);
+    await fetch(`/api/admin/projects/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hidden: !p.hidden }),
+    });
+    setTogglingId(null);
     router.refresh();
   }
 
@@ -74,6 +89,11 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
           {MEMBERS.map((m) => (
             <option key={m} value={m}>{m}</option>
           ))}
+        </select>
+        <select value={visibility} onChange={(e) => setVisibility(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+          <option value="">Hiện + Ẩn</option>
+          <option value="visible">Đang hiện</option>
+          <option value="hidden">Đã ẩn</option>
         </select>
         <select value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
           <option value="">Tất cả tháng</option>
@@ -112,12 +132,13 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
               <th className="px-4 py-3">Ngày</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Khu vực</th>
+              <th className="px-4 py-3">Hiển thị</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((p) => (
-              <tr key={p.id} className="border-t border-slate-100">
+              <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
                 <td className="px-4 py-3 font-medium max-w-xs truncate">{p.name}</td>
                 <td className="px-4 py-3">{p.members}</td>
                 <td className="px-4 py-3">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
@@ -125,6 +146,17 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
                 <td className="px-4 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
                 <td className="px-4 py-3">{p.status}</td>
                 <td className="px-4 py-3">{p.region}</td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => handleToggleHidden(p)}
+                    disabled={togglingId === p.id}
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full disabled:opacity-50 ${
+                      p.hidden ? "bg-slate-200 text-slate-600" : "bg-brand-cyan/15 text-brand-blue"
+                    }`}
+                  >
+                    {p.hidden ? "Đã ẩn" : "Đang hiện"}
+                  </button>
+                </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <Link href={`/admin/projects/${p.id}/edit`} className="text-brand-blue hover:underline mr-3">
                     Sửa
@@ -137,7 +169,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
                   Không có project nào khớp bộ lọc.
                 </td>
               </tr>

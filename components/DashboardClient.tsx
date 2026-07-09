@@ -13,10 +13,22 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
   const [member, setMember] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [country, setCountry] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
 
   const filtered = useMemo(() => {
-    return projects.filter((p) => matchesFilters(p, { category, member, status, country, search }));
-  }, [projects, category, member, status, country, search]);
+    const result = projects.filter((p) => {
+      if (!matchesFilters(p, { category, member, status, country, search })) return false;
+      // Ended projects auto-hide from the default view; still reachable by explicitly picking the End status filter.
+      if (!status && p.status === "END") return false;
+      return true;
+    });
+    result.sort((a, b) => {
+      const ta = a.startDate ? new Date(a.startDate).getTime() : 0;
+      const tb = b.startDate ? new Date(b.startDate).getTime() : 0;
+      return sortOrder === "desc" ? tb - ta : ta - tb;
+    });
+    return result;
+  }, [projects, category, member, status, country, search, sortOrder]);
 
   const activeLeds = filtered.filter((p) => p.status === "RUNNING").length;
 
@@ -67,6 +79,27 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
         <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
         <FilterGroup title="Region" options={COUNTRIES} value={country as any} onChange={setCountry} />
+        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
+          <p className="text-xs font-semibold text-slate-500 mb-2">Sắp xếp theo thời gian</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSortOrder("desc")}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                sortOrder === "desc" ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              Mới nhất trước
+            </button>
+            <button
+              onClick={() => setSortOrder("asc")}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                sortOrder === "asc" ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              Cũ nhất trước
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

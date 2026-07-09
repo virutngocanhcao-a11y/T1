@@ -10,7 +10,7 @@ export const revalidate = 60;
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await prisma.project.findUnique({ where: { id } });
-  if (!p) notFound();
+  if (!p || p.hidden) notFound();
 
   const status = computeStatus(p.startDate, p.endDate);
   const images: string[] = p.images ? JSON.parse(p.images) : [];
