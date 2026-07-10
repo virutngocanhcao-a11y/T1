@@ -25,7 +25,7 @@ Truy cập:
 ## Deploy lên Vercel
 
 1. Trong Vercel Project Settings → Environment Variables, đảm bảo có: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (Vercel tự thêm khi bạn tạo Postgres Storage và connect vào project), cùng `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
-2. Vào Vercel Dashboard → Storage → **Create Blob Store** để bật upload ảnh thật (nếu không có, ảnh sẽ lưu tạm vào ổ đĩa local — không dùng được trên Vercel vì filesystem không thường trực). Sau khi tạo, thêm biến `BLOB_READ_WRITE_TOKEN` nếu chưa tự động có.
+2. Ảnh upload lưu trên **Cloudflare R2** (không tính phí Data Transfer, tránh lặp lại sự cố Vercel Blob bị khoá do vượt quota). Cần set 5 biến môi trường trong Vercel: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` — lấy từ Cloudflare Dashboard → R2 → bucket đã tạo (bật Public Access lấy `R2_PUBLIC_URL`) → Manage R2 API Tokens (lấy Access Key ID/Secret).
 3. Push code lên `main`, Vercel tự build và deploy.
 
 ## Cấu trúc dữ liệu

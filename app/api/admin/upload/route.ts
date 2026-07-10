@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import fs from "fs/promises";
 import path from "path";
+import { r2Client, r2Configured } from "@/lib/r2";
 
 export async function POST(req: NextRequest) {
   const form = await req.formData();
@@ -11,15 +12,24 @@ export async function POST(req: NextRequest) {
   const ext = file.name.split(".").pop() || "jpg";
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    // Filenames are unique per upload (timestamp + random), so a long cache is always safe.
-    const blob = await put(filename, file, { access: "public", cacheControlMaxAge: 31536000 });
-    return NextResponse.json({ url: blob.url });
+  if (r2Configured && r2Client) {
+    const buffer = Buffer.from(await file.arrayBuffer());
+    await r2Client.send(
+      new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET_NAME,
+        Key: filename,
+        Body: buffer,
+        ContentType: file.type || "application/octet-stream",
+        CacheControl: "public, max-age=31536000, immutable",
+      })
+    );
+    const url = `${process.env.R2_PUBLIC_URL}/${filename}`;
+    return NextResponse.json({ url });
   }
 
-  // Local dev fallback: no Vercel Blob token configured, save under public/uploads.
+  // Local dev fallback: no R2 credentials configured, save under public/uploads.
   // This only works when the filesystem is writable (local machine) — on Vercel's
-  // deployed filesystem this throws, which is expected: set up Vercel Blob instead.
+  // deployed filesystem this throws, which is expected: set up R2 instead.
   try {
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     await fs.mkdir(uploadsDir, { recursive: true });
@@ -29,8 +39,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       {
-        error:
-          "Chưa cấu hình lưu trữ ảnh (BLOB_READ_WRITE_TOKEN). Tạo Blob Store trong Vercel Dashboard → Storage rồi thử lại.",
+        error: "Chưa cấu hình lưu trữ ảnh (R2). Kiểm tra biến môi trường R2_* rồi thử lại.",
       },
       { status: 500 }
     );
