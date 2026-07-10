@@ -12,7 +12,8 @@ export async function POST(req: NextRequest) {
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(filename, file, { access: "public" });
+    // Filenames are unique per upload (timestamp + random), so a long cache is always safe.
+    const blob = await put(filename, file, { access: "public", cacheControlMaxAge: 31536000 });
     return NextResponse.json({ url: blob.url });
   }
 

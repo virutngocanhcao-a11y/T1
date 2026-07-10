@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function ProjectGallery({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0);
@@ -36,11 +37,12 @@ export default function ProjectGallery({ images, name }: { images: string[]; nam
   return (
     <>
       <div className="relative h-72 bg-slate-100 group">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={images[index]}
           alt={name}
-          className="w-full h-full object-cover cursor-zoom-in"
+          fill
+          sizes="(max-width: 768px) 100vw, 800px"
+          className="object-cover cursor-zoom-in"
           onClick={() => setLightboxOpen(true)}
         />
         {hasMultiple && (
@@ -75,12 +77,11 @@ export default function ProjectGallery({ images, name }: { images: string[]; nam
               key={url}
               type="button"
               onClick={() => setIndex(i)}
-              className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 ${
+              className={`relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 ${
                 i === index ? "border-brand-blue" : "border-transparent"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" className="w-full h-full object-cover" />
+              <Image src={url} alt="" fill sizes="64px" className="object-cover" />
             </button>
           ))}
         </div>

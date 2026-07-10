@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export default function ImageUploader({
   value,
@@ -47,9 +48,8 @@ export default function ImageUploader({
       {uploadError && <p className="text-xs text-red-500 mt-1">{uploadError}</p>}
       <div className="flex flex-wrap gap-2 mt-2">
         {value.map((url) => (
-          <div key={url} className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt="" className="w-20 h-20 object-cover rounded-lg border" />
+          <div key={url} className="relative w-20 h-20">
+            <Image src={url} alt="" fill sizes="80px" className="object-cover rounded-lg border" />
             <button
               type="button"
               onClick={() => removeImage(url)}

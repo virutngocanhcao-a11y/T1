@@ -14,7 +14,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
   const [member, setMember] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [country, setCountry] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("asc");
 
   const filtered = useMemo(() => {
     const result = projects.filter((p) => {

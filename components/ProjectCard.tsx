@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ProjectDTO } from "@/lib/types";
 import { formatDateTag } from "@/lib/date";
 import { STATUS_LABEL, STATUS_STYLE } from "@/lib/statusStyle";
@@ -13,8 +14,13 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
     >
       <div className="relative h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt={project.name} className="w-full h-full object-cover" />
+          <Image
+            src={cover}
+            alt={project.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+          />
         ) : (
           <span className="text-slate-400 text-sm">Chưa có ảnh</span>
         )}
