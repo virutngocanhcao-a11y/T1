@@ -1,5 +1,5 @@
 export const CATEGORIES = ["LED", "BOOTH", "PROMO"] as const;
-export const MEMBERS = ["Faker", "Oner", "Keria", "Doran", "Peyz", "DUO", "TRIO", "T1"] as const;
+export const MEMBERS = ["Faker", "Oner", "Keria", "Doran", "Peyz", "T1"] as const;
 export const STATUSES = ["RUNNING", "UPCOMING", "END"] as const;
 export const COUNTRIES = ["Vietnam", "KR", "China", "USA"] as const;
 export const PROMO_TYPES = ["ADS IG", "News Paper", "TVC", "Metro", "ADS BOOTH"] as const;

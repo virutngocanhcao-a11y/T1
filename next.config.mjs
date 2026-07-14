@@ -5,6 +5,7 @@ const nextConfig = {
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       { protocol: "https", hostname: "*.r2.dev" },
     ],
+    minimumCacheTTL: 31536000,
   },
 };
 

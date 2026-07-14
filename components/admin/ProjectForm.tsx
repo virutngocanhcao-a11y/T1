@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES, computeStatus, COUNTRIES, MEMBERS, PROMO_TYPES } from "@/lib/constants";
 import type { ProjectDTO } from "@/lib/types";
 import CountryPicker from "./CountryPicker";
+import MemberPicker from "./MemberPicker";
 import ImageUploader from "./ImageUploader";
 
 type Props = {
@@ -16,7 +17,9 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
   const [organizer, setOrganizer] = useState(initial?.organizer ?? "");
-  const [members, setMembers] = useState(initial?.members ?? MEMBERS[0]);
+  const [members, setMembers] = useState<string[]>(
+    initial?.members ? initial.members.split(",").map((m) => m.trim()).filter(Boolean) : [MEMBERS[0]]
+  );
   const [category, setCategory] = useState(initial?.category ?? CATEGORIES[0]);
   const [promoType, setPromoType] = useState(initial?.promoType ?? PROMO_TYPES[0]);
   const [startDate, setStartDate] = useState(initial?.startDateValue ?? "");
@@ -38,7 +41,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
     const payload = {
       name,
       organizer,
-      members,
+      members: members.join(", "),
       category,
       promoType: category === "PROMO" ? promoType : null,
       startDate: startDate || null,
@@ -78,23 +81,15 @@ export default function ProjectForm({ initial, projectId }: Props) {
         <input value={organizer} onChange={(e) => setOrganizer(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1">Member</label>
-          <select value={members} onChange={(e) => setMembers(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-            {MEMBERS.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Category</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-        </div>
+      <MemberPicker value={members} onChange={setMembers} />
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Category</label>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
       </div>
 
       {category === "PROMO" && (
