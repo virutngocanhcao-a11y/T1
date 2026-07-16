@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ProjectDTO } from "@/lib/types";
@@ -18,6 +18,8 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   const [day, setDay] = useState("");
   const [visibility, setVisibility] = useState("");
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [pageSize, setPageSize] = useState(20);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
@@ -37,6 +39,14 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
       return true;
     });
   }, [projects, category, status, member, search, month, day, visibility]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [category, status, member, search, month, day, visibility, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const availableMonths = useMemo(() => {
     const months = new Set<number>();
@@ -138,7 +148,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => (
+              {paged.map((p) => (
                 <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
                   <td className="px-3 py-3 font-medium max-w-[220px] truncate">{p.name}</td>
                   <td className="px-3 py-3 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
@@ -178,6 +188,45 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+        <div className="flex items-center gap-2 text-sm text-slate-500">
+          <span>Hiện</span>
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="rounded-lg border border-slate-200 px-2 py-1"
+          >
+            {[10, 20, 50, 100].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+          <span>/ trang · {filtered.length} project</span>
+        </div>
+        {totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={safePage <= 1}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm disabled:opacity-40"
+            >
+              ‹ Trước
+            </button>
+            <span className="text-sm text-slate-500">
+              Trang {safePage}/{totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage >= totalPages}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm disabled:opacity-40"
+            >
+              Sau ›
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
