@@ -126,6 +126,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
           <thead className="bg-slate-50 text-left text-slate-500">
             <tr>
               <th className="px-4 py-3">Project</th>
+              <th className="px-4 py-3">Project by</th>
               <th className="px-4 py-3">Member</th>
               <th className="px-4 py-3">Category</th>
               <th className="px-4 py-3">Tháng</th>
@@ -140,6 +141,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             {filtered.map((p) => (
               <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
                 <td className="px-4 py-3 font-medium max-w-xs truncate">{p.name}</td>
+                <td className="px-4 py-3 max-w-[160px] truncate">{p.organizer ?? "-"}</td>
                 <td className="px-4 py-3">{p.members}</td>
                 <td className="px-4 py-3">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
                 <td className="px-4 py-3 whitespace-nowrap">{monthLabel(p.startDate) ?? "-"}</td>
@@ -169,7 +171,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
                   Không có project nào khớp bộ lọc.
                 </td>
               </tr>
