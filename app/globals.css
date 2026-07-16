@@ -6,3 +6,20 @@ body {
   background-color: #f4f8fb;
   color: #0f172a;
 }
+
+/* Always-visible horizontal scrollbar so overflowing tables have an obvious
+   affordance instead of relying on the OS's auto-hide scrollbar behavior. */
+.table-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: #22d3ee #e2e8f0;
+}
+.table-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+.table-scroll::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+.table-scroll::-webkit-scrollbar-thumb {
+  background-color: #22d3ee;
+  border-radius: 9999px;
+}

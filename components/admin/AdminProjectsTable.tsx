@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, MEMBERS, STATUSES } from "@/lib/constants";
-import { dayLabel, monthLabel } from "@/lib/date";
+import { dayLabel } from "@/lib/date";
 import { matchesFilters } from "@/lib/filterProjects";
 
 export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[] }) {
@@ -122,7 +122,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
       </div>
 
       <div className="rounded-2xl border border-brand-cyan/30 bg-white overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto table-scroll">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
               <tr>
@@ -130,7 +130,6 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
                 <th className="px-3 py-3 whitespace-nowrap">Project by</th>
                 <th className="px-3 py-3 whitespace-nowrap">Member</th>
                 <th className="px-3 py-3 whitespace-nowrap">Category</th>
-                <th className="px-3 py-3 whitespace-nowrap">Tháng</th>
                 <th className="px-3 py-3 whitespace-nowrap">Ngày</th>
                 <th className="px-3 py-3 whitespace-nowrap">Status</th>
                 <th className="px-3 py-3 whitespace-nowrap">Khu vực</th>
@@ -145,7 +144,6 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
                   <td className="px-3 py-3 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{p.members}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{monthLabel(p.startDate) ?? "-"}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{p.status}</td>
                   <td className="px-3 py-3 max-w-[140px] truncate">{p.region}</td>
@@ -172,7 +170,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-3 py-8 text-center text-slate-400">
+                  <td colSpan={9} className="px-3 py-8 text-center text-slate-400">
                     Không có project nào khớp bộ lọc.
                   </td>
                 </tr>
