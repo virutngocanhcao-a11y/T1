@@ -11,7 +11,7 @@ export default async function AdminHomePage() {
   const dtos = projects.map(toProjectDTO);
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8">
+    <div className="max-w-[1600px] mx-auto px-6 py-8">
       <AdminHeader />
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold">Quản lý Project ({dtos.length})</h1>

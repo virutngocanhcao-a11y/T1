@@ -122,62 +122,64 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
       </div>
 
       <div className="rounded-2xl border border-brand-cyan/30 bg-white overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Project</th>
-              <th className="px-4 py-3">Project by</th>
-              <th className="px-4 py-3">Member</th>
-              <th className="px-4 py-3">Category</th>
-              <th className="px-4 py-3">Tháng</th>
-              <th className="px-4 py-3">Ngày</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Khu vực</th>
-              <th className="px-4 py-3">Hiển thị</th>
-              <th className="px-4 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((p) => (
-              <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
-                <td className="px-4 py-3 font-medium max-w-xs truncate">{p.name}</td>
-                <td className="px-4 py-3 max-w-[160px] truncate">{p.organizer ?? "-"}</td>
-                <td className="px-4 py-3">{p.members}</td>
-                <td className="px-4 py-3">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{monthLabel(p.startDate) ?? "-"}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
-                <td className="px-4 py-3">{p.status}</td>
-                <td className="px-4 py-3">{p.region}</td>
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => handleToggleHidden(p)}
-                    disabled={togglingId === p.id}
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full disabled:opacity-50 ${
-                      p.hidden ? "bg-slate-200 text-slate-600" : "bg-brand-cyan/15 text-brand-blue"
-                    }`}
-                  >
-                    {p.hidden ? "Đã ẩn" : "Đang hiện"}
-                  </button>
-                </td>
-                <td className="px-4 py-3 text-right whitespace-nowrap">
-                  <Link href={`/admin/projects/${p.id}/edit`} className="text-brand-blue hover:underline mr-3">
-                    Sửa
-                  </Link>
-                  <button onClick={() => handleDelete(p.id)} className="text-red-500 hover:underline">
-                    Xoá
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-500">
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
-                  Không có project nào khớp bộ lọc.
-                </td>
+                <th className="px-3 py-3 whitespace-nowrap">Project</th>
+                <th className="px-3 py-3 whitespace-nowrap">Project by</th>
+                <th className="px-3 py-3 whitespace-nowrap">Member</th>
+                <th className="px-3 py-3 whitespace-nowrap">Category</th>
+                <th className="px-3 py-3 whitespace-nowrap">Tháng</th>
+                <th className="px-3 py-3 whitespace-nowrap">Ngày</th>
+                <th className="px-3 py-3 whitespace-nowrap">Status</th>
+                <th className="px-3 py-3 whitespace-nowrap">Khu vực</th>
+                <th className="px-3 py-3 whitespace-nowrap">Hiển thị</th>
+                <th className="px-3 py-3 whitespace-nowrap"></th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.map((p) => (
+                <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
+                  <td className="px-3 py-3 font-medium max-w-[220px] truncate">{p.name}</td>
+                  <td className="px-3 py-3 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{p.members}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{monthLabel(p.startDate) ?? "-"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{p.status}</td>
+                  <td className="px-3 py-3 max-w-[140px] truncate">{p.region}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    <button
+                      onClick={() => handleToggleHidden(p)}
+                      disabled={togglingId === p.id}
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full disabled:opacity-50 ${
+                        p.hidden ? "bg-slate-200 text-slate-600" : "bg-brand-cyan/15 text-brand-blue"
+                      }`}
+                    >
+                      {p.hidden ? "Đã ẩn" : "Đang hiện"}
+                    </button>
+                  </td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">
+                    <Link href={`/admin/projects/${p.id}/edit`} className="text-brand-blue hover:underline mr-3">
+                      Sửa
+                    </Link>
+                    <button onClick={() => handleDelete(p.id)} className="text-red-500 hover:underline">
+                      Xoá
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={10} className="px-3 py-8 text-center text-slate-400">
+                    Không có project nào khớp bộ lọc.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
