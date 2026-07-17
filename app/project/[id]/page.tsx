@@ -63,7 +63,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             )}
             <div>
               <span className="font-semibold text-slate-800">Khu vực: </span>
-              {p.region || p.country}
+              {p.region}
             </div>
             {p.address && (
               <div className="sm:col-span-2 whitespace-pre-line">

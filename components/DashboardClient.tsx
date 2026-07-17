@@ -5,7 +5,7 @@ import ProjectCard from "./ProjectCard";
 import FilterGroup from "./FilterGroup";
 import VisitorCounter from "./VisitorCounter";
 import type { ProjectDTO } from "@/lib/types";
-import { CATEGORIES, COUNTRIES, MEMBERS, STATUSES } from "@/lib/constants";
+import { CATEGORIES, MEMBERS, REGIONS, STATUSES } from "@/lib/constants";
 import { matchesFilters } from "@/lib/filterProjects";
 
 export default function DashboardClient({ projects }: { projects: ProjectDTO[] }) {
@@ -13,12 +13,22 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
   const [category, setCategory] = useState<string | null>(null);
   const [member, setMember] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [country, setCountry] = useState<string | null>(null);
+  const [region, setRegion] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("asc");
+
+  const availableRegions = useMemo(() => {
+    const tags = new Set<string>();
+    for (const p of projects) {
+      for (const t of p.region.split(",").map((s) => s.trim()).filter(Boolean)) tags.add(t);
+    }
+    const base = REGIONS.filter((r) => tags.has(r));
+    const extra = [...tags].filter((t) => !(REGIONS as readonly string[]).includes(t)).sort();
+    return [...base, ...extra];
+  }, [projects]);
 
   const filtered = useMemo(() => {
     const result = projects.filter((p) => {
-      if (!matchesFilters(p, { category, member, status, country, search })) return false;
+      if (!matchesFilters(p, { category, member, status, region, search })) return false;
       // Ended projects auto-hide from the default view; still reachable by explicitly picking the End status filter.
       if (!status && p.status === "END") return false;
       return true;
@@ -29,7 +39,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       return sortOrder === "desc" ? tb - ta : ta - tb;
     });
     return result;
-  }, [projects, category, member, status, country, search, sortOrder]);
+  }, [projects, category, member, status, region, search, sortOrder]);
 
   const activeLeds = filtered.filter((p) => p.status === "RUNNING").length;
 
@@ -79,7 +89,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       <div className="flex flex-wrap gap-4 mb-6">
         <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
-        <FilterGroup title="Region" options={COUNTRIES} value={country as any} onChange={setCountry} />
+        <FilterGroup title="Region" options={availableRegions} value={region} onChange={setRegion} />
         <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
           <p className="text-xs font-semibold text-slate-500 mb-2">Sắp xếp theo thời gian</p>
           <div className="flex flex-wrap gap-2">

@@ -32,7 +32,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
       timeLabel: body.timeLabel || null,
       address: body.address || null,
       region: body.region,
-      country: body.country,
+      // country is kept in sync with region — the UI no longer collects it separately.
+      country: body.region,
       note: body.note || null,
       images: JSON.stringify(body.images ?? []),
     },

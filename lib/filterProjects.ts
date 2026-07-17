@@ -5,7 +5,7 @@ export type ProjectFilters = {
   category?: string | null;
   status?: string | null;
   member?: string | null;
-  country?: string | null;
+  region?: string | null;
 };
 
 function hasTag(csv: string, tag: string): boolean {
@@ -19,7 +19,7 @@ export function matchesFilters(p: ProjectDTO, filters: ProjectFilters): boolean 
   if (filters.category && p.category !== filters.category) return false;
   if (filters.status && p.status !== filters.status) return false;
   if (filters.member && !hasTag(p.members, filters.member)) return false;
-  if (filters.country && !hasTag(p.country, filters.country)) return false;
+  if (filters.region && !hasTag(p.region, filters.region)) return false;
   if (filters.search && !p.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
   return true;
 }

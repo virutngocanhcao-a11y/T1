@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, computeStatus, COUNTRIES, MEMBERS, PROMO_TYPES } from "@/lib/constants";
+import { CATEGORIES, computeStatus, MEMBERS, PROMO_TYPES, REGIONS } from "@/lib/constants";
 import type { ProjectDTO } from "@/lib/types";
-import CountryPicker from "./CountryPicker";
+import RegionPicker from "./RegionPicker";
 import MemberPicker from "./MemberPicker";
 import ImageUploader from "./ImageUploader";
 
@@ -25,11 +25,8 @@ export default function ProjectForm({ initial, projectId }: Props) {
   const [startDate, setStartDate] = useState(initial?.startDateValue ?? "");
   const [endDate, setEndDate] = useState(initial?.endDateValue ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
-  // Region field is no longer editable in this form, but preserve any existing
-  // value on edit so saving other fields doesn't silently wipe it out.
-  const region = initial?.region ?? "";
-  const [countries, setCountries] = useState<string[]>(
-    initial?.country ? initial.country.split(",").map((c) => c.trim()).filter(Boolean) : [COUNTRIES[0]]
+  const [regions, setRegions] = useState<string[]>(
+    initial?.region ? initial.region.split(",").map((c) => c.trim()).filter(Boolean) : [REGIONS[0]]
   );
   const [note, setNote] = useState(initial?.note ?? "");
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
@@ -50,8 +47,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       endDate: endDate || null,
       timeLabel: startDate && endDate && startDate !== endDate ? `${startDate} - ${endDate}` : startDate,
       address,
-      region,
-      country: countries.join(", "),
+      region: regions.join(", "),
       note,
       images,
     };
@@ -128,7 +124,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
         <textarea value={address} onChange={(e) => setAddress(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" rows={2} />
       </div>
 
-      <CountryPicker value={countries} onChange={setCountries} />
+      <RegionPicker value={regions} onChange={setRegions} />
 
       <div>
         <label className="block text-sm font-medium mb-1">Ghi chú</label>
