@@ -156,7 +156,7 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
                   <td className="px-3 py-3 whitespace-nowrap">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{p.status}</td>
-                  <td className="px-3 py-3 max-w-[140px] truncate">{p.region}</td>
+                  <td className="px-3 py-3 max-w-[140px] truncate">{p.region || p.country}</td>
                   <td className="px-3 py-3 whitespace-nowrap">
                     <button
                       onClick={() => handleToggleHidden(p)}

@@ -42,7 +42,7 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
           </span>
         )}
         <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-xs font-medium text-slate-600">{project.region}</span>
+          <span className="text-xs font-medium text-slate-600">{project.region || project.country}</span>
           <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_STYLE[project.status] ?? "bg-slate-200"}`}>
             {STATUS_LABEL[project.status] ?? project.status}
           </span>
