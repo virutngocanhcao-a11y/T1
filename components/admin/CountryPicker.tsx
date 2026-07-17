@@ -46,6 +46,9 @@ export default function CountryPicker({
   return (
     <div>
       <label className="block text-sm font-medium mb-1">Country tab (chọn được nhiều nước)</label>
+      <p className="text-xs text-slate-400 mb-1">
+        Chỉ chọn cấp quốc gia (Vietnam, KR, China, USA...) — tên thành phố/tỉnh xin ghi ở ô Địa chỉ, không thêm ở đây.
+      </p>
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
         {countryOptions.map((c) => {
           const active = value.includes(c);
@@ -79,7 +82,7 @@ export default function CountryPicker({
                   setNewCountry("");
                 }
               }}
-              placeholder="Tên country mới"
+              placeholder="Tên quốc gia (vd: Japan)"
               className="rounded-lg border border-slate-200 px-2 py-1 text-xs w-32"
             />
             <button type="button" onClick={handleAddCountry} className="rounded-lg bg-brand-blue text-white text-xs px-2">
