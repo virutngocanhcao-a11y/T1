@@ -87,14 +87,14 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       </div>
 
       <div className="flex flex-wrap gap-4 mb-6">
-        <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} compact />
+        <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
-        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
+        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-3 py-3 flex-1 min-w-[220px]">
           <p className="text-xs font-semibold text-slate-500 mb-2">Region</p>
           <select
             value={region ?? ""}
             onChange={(e) => setRegion(e.target.value || null)}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
+            className="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs bg-white"
           >
             <option value="">Tất cả</option>
             {availableRegions.map((r) => (
@@ -102,12 +102,12 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
             ))}
           </select>
         </div>
-        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
+        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-3 py-3 flex-1 min-w-[220px]">
           <p className="text-xs font-semibold text-slate-500 mb-2">Sắp xếp theo thời gian</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-nowrap gap-1 overflow-x-auto">
             <button
               onClick={() => setSortOrder("desc")}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`px-2 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                 sortOrder === "desc" ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -115,7 +115,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
             </button>
             <button
               onClick={() => setSortOrder("asc")}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`px-2 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
                 sortOrder === "asc" ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
