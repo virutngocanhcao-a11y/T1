@@ -161,7 +161,7 @@ function loadPromo(): SeedRow[] {
       name: clean(name),
       organizer: clean(by) || null,
       members: clean(member) || "T1",
-      category: "PROMO",
+      category: "ADS",
       promoType: clean(genre) || null,
       timeLabel: clean(timeRaw) || null,
       startDate: start,

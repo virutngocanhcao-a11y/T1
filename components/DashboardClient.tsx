@@ -87,7 +87,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       </div>
 
       <div className="flex flex-wrap gap-4 mb-6">
-        <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
+        <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} compact />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
         <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
           <p className="text-xs font-semibold text-slate-500 mb-2">Region</p>

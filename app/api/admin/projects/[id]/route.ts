@@ -25,7 +25,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
       organizer: body.organizer || null,
       members: body.members,
       category: body.category,
-      promoType: body.category === "PROMO" ? body.promoType || null : null,
+      promoType: body.category === "ADS" ? body.promoType || null : null,
       status: computeStatus(startDate, endDate),
       startDate,
       endDate,

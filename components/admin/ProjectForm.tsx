@@ -42,7 +42,7 @@ export default function ProjectForm({ initial, projectId }: Props) {
       organizer,
       members: members.join(", "),
       category,
-      promoType: category === "PROMO" ? promoType : null,
+      promoType: category === "ADS" ? promoType : null,
       startDate: startDate || null,
       endDate: endDate || null,
       timeLabel: startDate && endDate && startDate !== endDate ? `${startDate} - ${endDate}` : startDate,
@@ -90,9 +90,9 @@ export default function ProjectForm({ initial, projectId }: Props) {
         </select>
       </div>
 
-      {category === "PROMO" && (
+      {category === "ADS" && (
         <div>
-          <label className="block text-sm font-medium mb-1">Loại PROMO</label>
+          <label className="block text-sm font-medium mb-1">Loại ADS</label>
           <select value={promoType} onChange={(e) => setPromoType(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
             {PROMO_TYPES.map((p) => (
               <option key={p} value={p}>{p}</option>

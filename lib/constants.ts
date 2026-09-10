@@ -1,4 +1,4 @@
-export const CATEGORIES = ["LED", "BOOTH", "PROMO"] as const;
+export const CATEGORIES = ["LED", "BOOTH", "ADS"] as const;
 export const MEMBERS = ["Faker", "Oner", "Keria", "Doran", "Peyz", "T1"] as const;
 export const STATUSES = ["RUNNING", "UPCOMING", "END"] as const;
 export const REGIONS = [
