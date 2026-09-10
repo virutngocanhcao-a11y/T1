@@ -89,7 +89,19 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       <div className="flex flex-wrap gap-4 mb-6">
         <FilterGroup title="Member" options={MEMBERS} value={member as any} onChange={setMember} />
         <FilterGroup title="Status" options={STATUSES} value={status as any} onChange={setStatus} />
-        <FilterGroup title="Region" options={availableRegions} value={region} onChange={setRegion} />
+        <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
+          <p className="text-xs font-semibold text-slate-500 mb-2">Region</p>
+          <select
+            value={region ?? ""}
+            onChange={(e) => setRegion(e.target.value || null)}
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
+          >
+            <option value="">Tất cả</option>
+            {availableRegions.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+        </div>
         <div className="rounded-2xl border border-brand-cyan/30 bg-white px-4 py-3 flex-1 min-w-[220px]">
           <p className="text-xs font-semibold text-slate-500 mb-2">Sắp xếp theo thời gian</p>
           <div className="flex flex-wrap gap-2">

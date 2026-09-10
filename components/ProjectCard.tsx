@@ -41,11 +41,16 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
             {project.promoType}
           </span>
         )}
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-xs font-medium text-slate-600">{project.region}</span>
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_STYLE[project.status] ?? "bg-slate-200"}`}>
-            {STATUS_LABEL[project.status] ?? project.status}
-          </span>
+        <div className="mt-auto flex items-center justify-between pt-2 gap-2">
+          <span className="text-xs font-medium text-slate-600 truncate">{project.region}</span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+              {project.members}
+            </span>
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_STYLE[project.status] ?? "bg-slate-200"}`}>
+              {STATUS_LABEL[project.status] ?? project.status}
+            </span>
+          </div>
         </div>
       </div>
     </Link>
