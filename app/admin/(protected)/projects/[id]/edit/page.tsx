@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import AdminHeader from "@/components/admin/AdminHeader";
 import ProjectForm from "@/components/admin/ProjectForm";
 import { toProjectDTO } from "@/lib/toProjectDTO";
 
@@ -15,9 +14,12 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   if (!p) notFound();
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8">
-      <AdminHeader />
-      <h1 className="text-2xl font-bold mb-4">Sửa project</h1>
+    <div>
+      <h1 className="text-2xl font-bold text-gray-900">Sửa project</h1>
+      <p className="text-sm text-gray-400 mt-0.5 mb-6">
+        <span className="text-gray-500">Home</span> <span className="mx-1">/</span> Projects{" "}
+        <span className="mx-1">/</span> Sửa
+      </p>
       <ProjectForm
         projectId={p.id}
         initial={{

@@ -42,14 +42,17 @@ export default function ImageUploader({
 
   return (
     <div>
-      <label className="block text-sm font-medium mb-1">Hình ảnh</label>
-      <input type="file" accept="image/*" multiple onChange={handleFileChange} className="text-sm" />
-      {uploading && <p className="text-xs text-slate-400 mt-1">Đang upload...</p>}
-      {uploadError && <p className="text-xs text-red-500 mt-1">{uploadError}</p>}
-      <div className="flex flex-wrap gap-2 mt-2">
+      <label className="block text-sm font-medium text-gray-700 mb-1.5">Hình ảnh</label>
+      <label className="flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-sm text-gray-500 hover:bg-gray-100 cursor-pointer transition-colors">
+        <input type="file" accept="image/*" multiple onChange={handleFileChange} className="hidden" />
+        Chọn ảnh để upload (có thể chọn nhiều)
+      </label>
+      {uploading && <p className="text-xs text-gray-400 mt-1.5">Đang upload...</p>}
+      {uploadError && <p className="text-xs text-red-500 mt-1.5">{uploadError}</p>}
+      <div className="flex flex-wrap gap-2 mt-2.5">
         {value.map((url) => (
           <div key={url} className="relative w-20 h-20">
-            <Image src={url} alt="" fill sizes="80px" className="object-cover rounded-lg border" />
+            <Image src={url} alt="" fill sizes="80px" className="object-cover rounded-lg border border-gray-200" />
             <button
               type="button"
               onClick={() => removeImage(url)}

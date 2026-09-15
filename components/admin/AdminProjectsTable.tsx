@@ -7,6 +7,30 @@ import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, MEMBERS, STATUSES } from "@/lib/constants";
 import { dayLabel } from "@/lib/date";
 import { matchesFilters } from "@/lib/filterProjects";
+import { EyeIcon, EyeOffIcon, PencilIcon, SearchIcon, TrashIcon } from "./icons";
+
+const STATUS_BADGE: Record<string, string> = {
+  RUNNING: "bg-green-50 text-green-600",
+  UPCOMING: "bg-amber-50 text-amber-600",
+  END: "bg-gray-100 text-gray-500",
+};
+
+const inputClass =
+  "rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300";
+
+function pageWindow(current: number, total: number): (number | "...")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current, current - 1, current + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const result: (number | "...")[] = [];
+  let prev = 0;
+  for (const p of sorted) {
+    if (prev && p - prev > 1) result.push("...");
+    result.push(p);
+    prev = p;
+  }
+  return result;
+}
 
 export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[] }) {
   const router = useRouter();
@@ -47,6 +71,8 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(safePage * pageSize, filtered.length);
 
   const availableMonths = useMemo(() => {
     const months = new Set<number>();
@@ -74,49 +100,49 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-2 mb-3">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm theo tên project..."
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm flex-1 min-w-[200px]"
-        />
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+    <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-wrap gap-2 items-center">
+        <div className="relative flex-1 min-w-[220px]">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <SearchIcon className="w-4 h-4" />
+          </span>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo tên project..."
+            className={`${inputClass} w-full pl-9`}
+          />
+        </div>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
           <option value="">Tất cả category</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
           <option value="">Tất cả status</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
-        <select value={member} onChange={(e) => setMember(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+        <select value={member} onChange={(e) => setMember(e.target.value)} className={inputClass}>
           <option value="">Tất cả member</option>
           {MEMBERS.map((m) => (
             <option key={m} value={m}>{m}</option>
           ))}
         </select>
-        <select value={visibility} onChange={(e) => setVisibility(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+        <select value={visibility} onChange={(e) => setVisibility(e.target.value)} className={inputClass}>
           <option value="">Hiện + Ẩn</option>
           <option value="visible">Đang hiện</option>
           <option value="hidden">Đã ẩn</option>
         </select>
-        <select value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm">
+        <select value={month} onChange={(e) => setMonth(e.target.value)} className={inputClass}>
           <option value="">Tất cả tháng</option>
           {availableMonths.map((m) => (
             <option key={m} value={m}>Tháng {m}</option>
           ))}
         </select>
-        <input
-          type="date"
-          value={day}
-          onChange={(e) => setDay(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
-        />
+        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className={inputClass} />
         {(month || day) && (
           <button
             type="button"
@@ -124,106 +150,138 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
               setMonth("");
               setDay("");
             }}
-            className="text-sm text-slate-500 hover:text-red-500 px-2"
+            className="text-sm text-gray-400 hover:text-red-500 px-2"
           >
             Xoá lọc ngày
           </button>
         )}
       </div>
 
-      <div className="rounded-2xl border border-brand-cyan/30 bg-white overflow-hidden">
-        <div className="overflow-x-auto table-scroll">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500">
-              <tr>
-                <th className="px-3 py-3 whitespace-nowrap">Project</th>
-                <th className="px-3 py-3 whitespace-nowrap">Project by</th>
-                <th className="px-3 py-3 whitespace-nowrap">Member</th>
-                <th className="px-3 py-3 whitespace-nowrap">Category</th>
-                <th className="px-3 py-3 whitespace-nowrap">Ngày</th>
-                <th className="px-3 py-3 whitespace-nowrap">Status</th>
-                <th className="px-3 py-3 whitespace-nowrap">Khu vực</th>
-                <th className="px-3 py-3 whitespace-nowrap">Hiển thị</th>
-                <th className="px-3 py-3 whitespace-nowrap"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {paged.map((p) => (
-                <tr key={p.id} className={`border-t border-slate-100 ${p.hidden ? "opacity-50" : ""}`}>
-                  <td className="px-3 py-3 font-medium max-w-[220px] truncate">{p.name}</td>
-                  <td className="px-3 py-3 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{p.members}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{p.category}{p.promoType ? ` (${p.promoType})` : ""}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{p.status}</td>
-                  <td className="px-3 py-3 max-w-[140px] truncate">{p.region}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">
-                    <button
-                      onClick={() => handleToggleHidden(p)}
-                      disabled={togglingId === p.id}
-                      className={`text-xs font-semibold px-2.5 py-1 rounded-full disabled:opacity-50 ${
-                        p.hidden ? "bg-slate-200 text-slate-600" : "bg-brand-cyan/15 text-brand-blue"
-                      }`}
+      <div className="overflow-x-auto table-scroll">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
+            <tr>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Project</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Project by</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Member</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Category</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Ngày</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Status</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Khu vực</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap">Hiển thị</th>
+              <th className="px-4 py-3.5 font-medium whitespace-nowrap text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {paged.map((p) => (
+              <tr key={p.id} className={`hover:bg-gray-50 transition-colors ${p.hidden ? "opacity-50" : ""}`}>
+                <td className="px-4 py-3.5 font-medium text-gray-800 max-w-[220px] truncate">{p.name}</td>
+                <td className="px-4 py-3.5 text-gray-500 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
+                <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">{p.members}</td>
+                <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">
+                  {p.category}
+                  {p.promoType ? ` (${p.promoType})` : ""}
+                </td>
+                <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">{dayLabel(p.startDate, p.endDate) ?? "-"}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">
+                  <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_BADGE[p.status] ?? "bg-gray-100 text-gray-500"}`}>
+                    {p.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3.5 text-gray-500 max-w-[140px] truncate">{p.region}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">
+                  <button
+                    onClick={() => handleToggleHidden(p)}
+                    disabled={togglingId === p.id}
+                    className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full disabled:opacity-50 ${
+                      p.hidden ? "bg-gray-100 text-gray-500" : "bg-indigo-50 text-indigo-600"
+                    }`}
+                  >
+                    {p.hidden ? <EyeOffIcon className="w-3.5 h-3.5" /> : <EyeIcon className="w-3.5 h-3.5" />}
+                    {p.hidden ? "Đã ẩn" : "Đang hiện"}
+                  </button>
+                </td>
+                <td className="px-4 py-3.5 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <Link
+                      href={`/admin/projects/${p.id}/edit`}
+                      title="Sửa"
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
                     >
-                      {p.hidden ? "Đã ẩn" : "Đang hiện"}
-                    </button>
-                  </td>
-                  <td className="px-3 py-3 text-right whitespace-nowrap">
-                    <Link href={`/admin/projects/${p.id}/edit`} className="text-brand-blue hover:underline mr-3">
-                      Sửa
+                      <PencilIcon />
                     </Link>
-                    <button onClick={() => handleDelete(p.id)} className="text-red-500 hover:underline">
-                      Xoá
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      title="Xoá"
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <TrashIcon />
                     </button>
-                  </td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="px-3 py-8 text-center text-slate-400">
-                    Không có project nào khớp bộ lọc.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={9} className="px-4 py-10 text-center text-gray-400">
+                  Không có project nào khớp bộ lọc.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-        <div className="flex items-center gap-2 text-sm text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-4 border-t border-gray-200">
+        <div className="flex items-center gap-2 text-sm text-gray-500">
           <span>Hiện</span>
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
-            className="rounded-lg border border-slate-200 px-2 py-1"
+            className="rounded-lg border border-gray-200 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
           >
             {[10, 20, 50, 100].map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>
-          <span>/ trang · {filtered.length} project</span>
+          <span>
+            entries · Showing {rangeStart} to {rangeEnd} of {filtered.length}
+          </span>
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage <= 1}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm disabled:opacity-40"
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-transparent"
             >
-              ‹ Trước
+              Previous
             </button>
-            <span className="text-sm text-slate-500">
-              Trang {safePage}/{totalPages}
-            </span>
+            {pageWindow(safePage, totalPages).map((p, i) =>
+              p === "..." ? (
+                <span key={`dots-${i}`} className="px-2 text-gray-400 text-sm">
+                  ...
+                </span>
+              ) : (
+                <button
+                  key={p}
+                  onClick={() => setPage(p)}
+                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                    p === safePage ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
             <button
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage >= totalPages}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm disabled:opacity-40"
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-transparent"
             >
-              Sau ›
+              Next
             </button>
           </div>
         )}

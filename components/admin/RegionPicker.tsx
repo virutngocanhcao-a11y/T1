@@ -45,8 +45,8 @@ export default function RegionPicker({
 
   return (
     <div>
-      <label className="block text-sm font-medium mb-1">Khu vực (chọn được nhiều khu vực)</label>
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
+      <label className="block text-sm font-medium text-gray-700 mb-1.5">Khu vực (chọn được nhiều khu vực)</label>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5">
         {regionOptions.map((c) => {
           const active = value.includes(c);
           return (
@@ -55,7 +55,7 @@ export default function RegionPicker({
               type="button"
               onClick={() => toggleRegion(c)}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                active ? "bg-brand-cyan text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                active ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {c}
@@ -80,9 +80,9 @@ export default function RegionPicker({
                 }
               }}
               placeholder="Khu vực mới (vd: Osaka)"
-              className="rounded-lg border border-slate-200 px-2 py-1 text-xs w-32"
+              className="rounded-lg border border-gray-200 px-2 py-1 text-xs w-32 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
-            <button type="button" onClick={handleAddRegion} className="rounded-lg bg-brand-blue text-white text-xs px-2">
+            <button type="button" onClick={handleAddRegion} className="rounded-lg bg-indigo-600 text-white text-xs px-2 hover:bg-indigo-700">
               OK
             </button>
           </div>
@@ -91,7 +91,7 @@ export default function RegionPicker({
             type="button"
             onClick={() => setAddingRegion(true)}
             title="Thêm khu vực mới"
-            className="w-7 h-7 rounded-full border border-brand-cyan/40 text-brand-blue font-bold hover:bg-brand-cyan/10"
+            className="w-7 h-7 rounded-full border border-indigo-200 text-indigo-600 font-bold hover:bg-indigo-50"
           >
             +
           </button>
