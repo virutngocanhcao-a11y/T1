@@ -4,10 +4,30 @@ import type { ProjectDTO } from "@/lib/types";
 import { formatDateTag } from "@/lib/date";
 import { STATUS_LABEL, STATUS_STYLE } from "@/lib/statusStyle";
 import { memberBadgeClass } from "@/lib/memberColor";
+import CountdownBadge from "./CountdownBadge";
+
+const COUNTDOWN_WINDOW_DAYS = 5;
+const SAME_DAY_END_WINDOW_HOURS = 5;
+
+function isSameDay(a: string, b: string): boolean {
+  return a.slice(0, 10) === b.slice(0, 10);
+}
 
 export default function ProjectCard({ project }: { project: ProjectDTO }) {
   const cover = project.images[0];
   const dateTag = formatDateTag(project.startDate, project.endDate);
+
+  const isBooth = project.category === "BOOTH";
+  function withinWindow(target: string | null, windowHours: number): boolean {
+    if (!target) return false;
+    const diffHours = (new Date(target).getTime() - Date.now()) / 3600000;
+    return diffHours >= 0 && diffHours <= windowHours;
+  }
+  const sameDayStartEnd = !!(project.startDate && project.endDate && isSameDay(project.startDate, project.endDate));
+  const endWindowHours = sameDayStartEnd ? SAME_DAY_END_WINDOW_HOURS : COUNTDOWN_WINDOW_DAYS * 24;
+  const showStartCountdown = project.status === "UPCOMING" && withinWindow(project.startDate, COUNTDOWN_WINDOW_DAYS * 24);
+  const showEndCountdown = isBooth && project.status === "RUNNING" && withinWindow(project.endDate, endWindowHours);
+
   return (
     <Link
       href={`/project/${project.id}`}
@@ -29,6 +49,16 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
           <span className="absolute top-2 left-2 text-[11px] font-semibold px-2 py-1 rounded-full bg-black/60 text-white backdrop-blur-sm">
             {dateTag}
           </span>
+        )}
+        {(showStartCountdown || showEndCountdown) && (
+          <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
+            {showStartCountdown && project.startDate && (
+              <CountdownBadge target={project.startDate} label="Sắp diễn ra" tone="green" />
+            )}
+            {showEndCountdown && project.endDate && (
+              <CountdownBadge target={project.endDate} label="Sắp kết thúc" tone="red" />
+            )}
+          </div>
         )}
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">

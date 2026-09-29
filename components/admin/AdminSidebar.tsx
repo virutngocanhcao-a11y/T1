@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon } from "./icons";
+import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon } from "./icons";
 
 function NavItem({
   href,
   icon,
   label,
   active,
+  badge,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
   active: boolean;
+  badge?: number;
 }) {
   return (
     <Link
@@ -23,12 +25,17 @@ function NavItem({
       }`}
     >
       <span className={active ? "text-indigo-600" : "text-gray-400"}>{icon}</span>
-      {label}
+      <span className="flex-1">{label}</span>
+      {!!badge && (
+        <span className="text-xs font-semibold rounded-full bg-red-500 text-white px-1.5 py-0.5 min-w-[18px] text-center">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
   const pathname = usePathname();
 
   async function handleLogout() {
@@ -53,6 +60,13 @@ export default function AdminSidebar() {
           icon={<PlusCircleIcon />}
           label="Thêm Project"
           active={pathname === "/admin/projects/new"}
+        />
+        <NavItem
+          href="/admin/submissions"
+          icon={<InboxIcon />}
+          label="Đề xuất chờ duyệt"
+          active={pathname === "/admin/submissions"}
+          badge={pendingCount}
         />
         <a
           href="/"

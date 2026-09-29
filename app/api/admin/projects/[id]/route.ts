@@ -46,10 +46,10 @@ export async function PUT(req: NextRequest, { params }: Params) {
 export async function PATCH(req: NextRequest, { params }: Params) {
   const { id } = await params;
   const body = await req.json();
-  const project = await prisma.project.update({
-    where: { id },
-    data: { hidden: Boolean(body.hidden) },
-  });
+  const data: { hidden?: boolean; pending?: boolean } = {};
+  if (typeof body.hidden === "boolean") data.hidden = body.hidden;
+  if (typeof body.pending === "boolean") data.pending = body.pending;
+  const project = await prisma.project.update({ where: { id }, data });
   revalidatePath("/");
   revalidatePath(`/project/${id}`);
   return NextResponse.json(project);

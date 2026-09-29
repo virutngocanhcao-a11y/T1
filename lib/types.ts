@@ -15,4 +15,5 @@ export type ProjectDTO = {
   note: string | null;
   images: string[];
   hidden: boolean;
+  pending: boolean;
 };

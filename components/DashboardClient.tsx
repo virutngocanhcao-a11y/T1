@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import FilterGroup from "./FilterGroup";
 import VisitorCounter from "./VisitorCounter";
+import SubmitProjectModal from "./SubmitProjectModal";
 import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, MEMBERS, REGIONS, STATUSES } from "@/lib/constants";
 import { matchesFilters } from "@/lib/filterProjects";
@@ -66,12 +67,15 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
             ))}
           </nav>
         </div>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search"
-          className="rounded-full border border-slate-200 px-4 py-1.5 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-brand-cyan"
-        />
+        <div className="flex items-center gap-3">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search"
+            className="rounded-full border border-slate-200 px-4 py-1.5 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-brand-cyan"
+          />
+          <SubmitProjectModal />
+        </div>
       </header>
 
       <div className="flex items-center justify-between mb-6">

@@ -79,6 +79,19 @@ export function ChevronDownIcon({ className = "w-4 h-4" }: { className?: string 
   );
 }
 
+export function InboxIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <path d="M4 13.5 6.5 5h11L20 13.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M4 13.5h4.5l1 2h5l1-2H20V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5.5Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function ExternalLinkIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
