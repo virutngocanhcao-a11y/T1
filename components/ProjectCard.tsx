@@ -8,9 +8,20 @@ import CountdownBadge from "./CountdownBadge";
 
 const COUNTDOWN_WINDOW_DAYS = 5;
 const SAME_DAY_END_WINDOW_HOURS = 5;
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isSameDay(a: string, b: string): boolean {
   return a.slice(0, 10) === b.slice(0, 10);
+}
+
+// Date-only inputs ("2026-10-01") are stored as UTC midnight, so shift by the
+// Vietnam UTC+7 offset to get the real start/end-of-day instant in VN time.
+function vnStartOfDayMs(iso: string): number {
+  return new Date(iso).getTime() - VN_OFFSET_MS;
+}
+function vnEndOfDayMs(iso: string): number {
+  return new Date(iso).getTime() + (DAY_MS - VN_OFFSET_MS);
 }
 
 export default function ProjectCard({ project }: { project: ProjectDTO }) {
@@ -18,15 +29,17 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
   const dateTag = formatDateTag(project.startDate, project.endDate);
 
   const isBooth = project.category === "BOOTH";
-  function withinWindow(target: string | null, windowHours: number): boolean {
-    if (!target) return false;
-    const diffHours = (new Date(target).getTime() - Date.now()) / 3600000;
+  function withinWindow(targetMs: number | null, windowHours: number): boolean {
+    if (targetMs === null) return false;
+    const diffHours = (targetMs - Date.now()) / 3600000;
     return diffHours >= 0 && diffHours <= windowHours;
   }
   const sameDayStartEnd = !!(project.startDate && project.endDate && isSameDay(project.startDate, project.endDate));
   const endWindowHours = sameDayStartEnd ? SAME_DAY_END_WINDOW_HOURS : COUNTDOWN_WINDOW_DAYS * 24;
-  const showStartCountdown = project.status === "UPCOMING" && withinWindow(project.startDate, COUNTDOWN_WINDOW_DAYS * 24);
-  const showEndCountdown = isBooth && project.status === "RUNNING" && withinWindow(project.endDate, endWindowHours);
+  const startTargetMs = project.startDate ? vnStartOfDayMs(project.startDate) : null;
+  const endTargetMs = project.endDate ? vnEndOfDayMs(project.endDate) : null;
+  const showStartCountdown = project.status === "UPCOMING" && withinWindow(startTargetMs, COUNTDOWN_WINDOW_DAYS * 24);
+  const showEndCountdown = isBooth && project.status === "RUNNING" && withinWindow(endTargetMs, endWindowHours);
 
   return (
     <Link
@@ -52,11 +65,11 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
         )}
         {(showStartCountdown || showEndCountdown) && (
           <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
-            {showStartCountdown && project.startDate && (
-              <CountdownBadge target={project.startDate} label="Sắp diễn ra" tone="green" />
+            {showStartCountdown && startTargetMs !== null && (
+              <CountdownBadge targetMs={startTargetMs} label="Sắp diễn ra" tone="green" />
             )}
-            {showEndCountdown && project.endDate && (
-              <CountdownBadge target={project.endDate} label="Sắp kết thúc" tone="red" />
+            {showEndCountdown && endTargetMs !== null && (
+              <CountdownBadge targetMs={endTargetMs} label="Sắp kết thúc" tone="red" />
             )}
           </div>
         )}

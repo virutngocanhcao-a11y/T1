@@ -13,11 +13,11 @@ function formatRemaining(ms: number): string {
 }
 
 export default function CountdownBadge({
-  target,
+  targetMs,
   label,
   tone = "red",
 }: {
-  target: string;
+  targetMs: number;
   label: string;
   tone?: "red" | "green";
 }) {
@@ -30,7 +30,7 @@ export default function CountdownBadge({
   }, []);
 
   if (now === null) return null;
-  const diff = new Date(target).getTime() - now;
+  const diff = targetMs - now;
   if (diff <= 0) return null;
 
   const toneClass = tone === "green" ? "bg-green-500/90" : "bg-red-500/90";
