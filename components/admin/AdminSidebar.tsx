@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon } from "./icons";
+import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon, ChartBarIcon } from "./icons";
 
 function NavItem({
   href,
@@ -55,6 +55,12 @@ export default function AdminSidebar({ pendingCount = 0 }: { pendingCount?: numb
       <nav className="flex-1 px-4 py-5 space-y-1">
         <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Menu</p>
         <NavItem href="/admin" icon={<GridIcon />} label="Quản lý Project" active={pathname === "/admin"} />
+        <NavItem
+          href="/admin/analytics"
+          icon={<ChartBarIcon />}
+          label="Thống kê"
+          active={pathname === "/admin/analytics"}
+        />
         <NavItem
           href="/admin/projects/new"
           icon={<PlusCircleIcon />}

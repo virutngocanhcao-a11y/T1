@@ -8,7 +8,7 @@ export type ProjectFilters = {
   region?: string | null;
 };
 
-function hasTag(csv: string, tag: string): boolean {
+export function hasTag(csv: string, tag: string): boolean {
   return csv
     .split(",")
     .map((v) => v.trim())

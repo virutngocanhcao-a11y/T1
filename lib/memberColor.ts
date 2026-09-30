@@ -13,3 +13,13 @@ export function memberBadgeClass(members: string): string {
   const first = members.split(",")[0]?.trim();
   return (first && MEMBER_COLORS[first]) || DEFAULT_COLOR;
 }
+
+// Chart-safe hex equivalents of the badge colors above (validated for categorical use).
+export const MEMBER_CHART_COLORS: Record<string, string> = {
+  Faker: "#ef4444",
+  Oner: "#22c55e",
+  Keria: "#ec4899",
+  Doran: "#f59e0b",
+  Peyz: "#a855f7",
+  T1: "#1d4ed8",
+};

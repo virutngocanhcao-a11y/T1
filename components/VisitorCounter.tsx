@@ -26,6 +26,17 @@ export default function VisitorCounter() {
         {" · "}
         Hôm nay: <b className="text-slate-500">{stats ? stats.today.toLocaleString("vi-VN") : "..."}</b>
       </p>
+      <p className="mt-1 text-xs text-slate-400">
+        Web được thiết kế bởi Anh Cao -{" "}
+        <a
+          href="https://zalo.me/0938882161"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-brand-blue hover:underline"
+        >
+          093 888 2161
+        </a>
+      </p>
     </footer>
   );
 }
