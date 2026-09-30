@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import FilterGroup from "./FilterGroup";
 import VisitorCounter from "./VisitorCounter";
 import SubmitProjectModal from "./SubmitProjectModal";
+import HeroBanner from "./HeroBanner";
 import type { ProjectDTO } from "@/lib/types";
 import { CATEGORIES, MEMBERS, REGIONS, STATUSES } from "@/lib/constants";
 import { matchesFilters } from "@/lib/filterProjects";
+
+const PAGE_SIZE = 12;
 
 export default function DashboardClient({ projects }: { projects: ProjectDTO[] }) {
   const [search, setSearch] = useState("");
@@ -16,6 +19,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
   const [status, setStatus] = useState<string | null>(null);
   const [region, setRegion] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("asc");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const availableRegions = useMemo(() => {
     const tags = new Set<string>();
@@ -43,6 +47,12 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
   }, [projects, category, member, status, region, search, sortOrder]);
 
   const activeLeds = filtered.filter((p) => p.status === "RUNNING").length;
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [category, member, status, region, search, sortOrder]);
+
+  const visibleProjects = filtered.slice(0, visibleCount);
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
@@ -77,6 +87,8 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
           <SubmitProjectModal />
         </div>
       </header>
+
+      <HeroBanner />
 
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold">T1 2026 Fan Project Archive</h1>
@@ -130,13 +142,24 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filtered.map((p) => (
+        {visibleProjects.map((p) => (
           <ProjectCard key={p.id} project={p} />
         ))}
         {filtered.length === 0 && (
           <p className="col-span-full text-center text-slate-400 py-12">Không có project nào khớp bộ lọc.</p>
         )}
       </div>
+
+      {visibleCount < filtered.length && (
+        <div className="flex justify-center mt-6">
+          <button
+            onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+            className="rounded-full border border-brand-cyan/40 bg-white px-6 py-2 text-sm font-medium text-slate-700 hover:bg-brand-cyan/10 transition-colors"
+          >
+            Xem thêm ({filtered.length - visibleCount} project)
+          </button>
+        </div>
+      )}
 
       <VisitorCounter />
     </div>
