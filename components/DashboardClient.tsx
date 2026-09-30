@@ -154,7 +154,7 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
         <div className="flex justify-center mt-6">
           <button
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-            className="rounded-full border border-brand-cyan/40 bg-white px-6 py-2 text-sm font-medium text-slate-700 hover:bg-brand-cyan/10 transition-colors"
+            className="rounded-full px-6 py-2 text-sm font-medium text-slate-500 hover:text-brand-blue hover:bg-brand-cyan/10 transition-colors"
           >
             Xem thêm ({filtered.length - visibleCount} project)
           </button>

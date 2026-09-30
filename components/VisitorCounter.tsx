@@ -20,8 +20,9 @@ export default function VisitorCounter() {
   }, []);
 
   return (
-    <footer className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-2 text-center sm:text-left">
-      <div className="text-xs text-slate-400">
+    <footer className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+      <div className="hidden sm:block" />
+      <div className="text-xs text-slate-400 text-center order-1">
         <p>© {new Date().getFullYear()} baeucrush — All rights reserve</p>
         <p className="mt-1">
           Thiết kế bởi Aurora Cao -{" "}
@@ -35,7 +36,7 @@ export default function VisitorCounter() {
           </a>
         </p>
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-400 text-center sm:text-right order-2">
         👁 Tổng lượt truy cập: <b className="text-slate-500">{stats ? stats.total.toLocaleString("vi-VN") : "..."}</b>
         {" · "}
         Hôm nay: <b className="text-slate-500">{stats ? stats.today.toLocaleString("vi-VN") : "..."}</b>
