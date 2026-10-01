@@ -101,6 +101,16 @@ export function ChartBarIcon({ className = "w-5 h-5" }: { className?: string }) 
   );
 }
 
+export function ArchiveIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <rect x="3" y="4" width="18" height="4" rx="1" />
+      <path d="M4.5 8.5V18a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 12.5h4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function ExternalLinkIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">

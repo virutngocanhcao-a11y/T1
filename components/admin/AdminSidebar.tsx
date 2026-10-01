@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon, ChartBarIcon } from "./icons";
+import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon, ChartBarIcon, ArchiveIcon } from "./icons";
 
 function NavItem({
   href,
@@ -73,6 +73,12 @@ export default function AdminSidebar({ pendingCount = 0 }: { pendingCount?: numb
           label="Đề xuất chờ duyệt"
           active={pathname === "/admin/submissions"}
           badge={pendingCount}
+        />
+        <NavItem
+          href="/admin/archive"
+          icon={<ArchiveIcon />}
+          label="Dọn project cũ"
+          active={pathname === "/admin/archive"}
         />
         <a
           href="/"
