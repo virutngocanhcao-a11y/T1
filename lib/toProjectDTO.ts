@@ -21,5 +21,6 @@ export function toProjectDTO(p: Project): ProjectDTO {
     images: p.images ? JSON.parse(p.images) : [],
     hidden: p.hidden,
     pending: p.pending,
+    source: p.source,
   };
 }

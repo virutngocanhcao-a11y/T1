@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
       images: JSON.stringify([]),
       hidden: true,
       pending: true,
+      source: "submission",
     },
   });
 

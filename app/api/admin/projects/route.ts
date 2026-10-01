@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
       country: body.region,
       note: body.note || null,
       images: JSON.stringify(body.images ?? []),
+      source: "admin",
     },
   });
   revalidatePath("/");

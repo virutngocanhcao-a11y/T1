@@ -20,6 +20,12 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
         <span className="text-gray-500">Home</span> <span className="mx-1">/</span> Projects{" "}
         <span className="mx-1">/</span> Sửa
       </p>
+      {p.pending && (
+        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Đây là đề xuất từ cộng đồng đang chờ duyệt. Kiểm tra và chỉnh lại thông tin, sau đó bấm{" "}
+          <b>Lưu project</b> để duyệt — project sẽ tự động hiển thị công khai và chuyển vào mục quản lý.
+        </div>
+      )}
       <ProjectForm
         projectId={p.id}
         initial={{

@@ -18,6 +18,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
   const startDate = body.startDate ? new Date(body.startDate) : null;
   const endDate = body.endDate ? new Date(body.endDate) : null;
 
+  const existing = await prisma.project.findUnique({ where: { id }, select: { pending: true } });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   const project = await prisma.project.update({
     where: { id },
     data: {
@@ -36,6 +39,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
       country: body.region,
       note: body.note || null,
       images: JSON.stringify(body.images ?? []),
+      // Saving a pending submission through the normal edit form is how it gets approved and published.
+      ...(existing.pending ? { pending: false, hidden: false } : {}),
     },
   });
   revalidatePath("/");

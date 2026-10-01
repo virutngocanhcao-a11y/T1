@@ -175,7 +175,16 @@ export default function AdminProjectsTable({ projects }: { projects: ProjectDTO[
           <tbody className="divide-y divide-gray-100">
             {paged.map((p) => (
               <tr key={p.id} className={`hover:bg-gray-50 transition-colors ${p.hidden ? "opacity-50" : ""}`}>
-                <td className="px-4 py-3.5 font-medium text-gray-800 max-w-[220px] truncate">{p.name}</td>
+                <td className="px-4 py-3.5 font-medium text-gray-800 max-w-[220px]">
+                  <p className="truncate">{p.name}</p>
+                  <span
+                    className={`inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                      p.source === "submission" ? "bg-purple-50 text-purple-600" : "bg-gray-100 text-gray-500"
+                    }`}
+                  >
+                    {p.source === "submission" ? "Đề xuất" : "Admin"}
+                  </span>
+                </td>
                 <td className="px-4 py-3.5 text-gray-500 max-w-[120px] truncate">{p.organizer ?? "-"}</td>
                 <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">{p.members}</td>
                 <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">

@@ -26,6 +26,7 @@ model Project {
   images     String? // JSON-encoded array of image URLs
   hidden     Boolean   @default(false) // manually hidden by admin, excluded from public site
   pending    Boolean   @default(false) // awaiting admin review after a public submission
+  source     String    @default("admin") // "admin" | "submission" — how the project was created
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 }
