@@ -36,7 +36,7 @@ export default function ProjectGallery({ images, name }: { images: string[]; nam
 
   return (
     <>
-      <div className="relative h-72 bg-slate-100 group">
+      <div className="relative h-80 sm:h-96 bg-slate-100 group">
         <Image
           src={images[index]}
           alt={name}

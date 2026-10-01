@@ -23,7 +23,7 @@ export default function VisitorCounter() {
     <footer className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
       <div className="hidden sm:block" />
       <div className="text-xs text-slate-400 text-center order-1">
-        <p>© {new Date().getFullYear()} baeucrush — All rights reserve</p>
+        <p>© {new Date().getFullYear()} baeucrush — All rights reserved.</p>
         <p className="mt-1">
           Thiết kế bởi Aurora Cao -{" "}
           <a
