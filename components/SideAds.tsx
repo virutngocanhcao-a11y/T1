@@ -1,17 +1,23 @@
 import { AD_TITLE, LEFT_AD_POSITIONS, RIGHT_AD_POSITIONS, type AdSlotDTO } from "@/lib/ads";
 import { getAdSlots } from "@/lib/adSlots";
 
+// Fill the free margin beside the 1280px content column (min 160px, max 340px).
+const COLUMN_CLASS = "hidden min-[1440px]:block shrink-0 w-[clamp(160px,calc((100vw_-_1344px)/2),340px)]";
+
 function AdColumn({ slots }: { slots: AdSlotDTO[] }) {
   const filled = slots.filter((s) => s.imageUrl);
-  if (filled.length === 0) return <div className="hidden min-[1440px]:block w-40 shrink-0" />;
+  if (filled.length === 0) return <div className={COLUMN_CLASS} />;
 
   return (
-    <aside className="hidden min-[1440px]:block w-40 shrink-0">
+    <aside className={COLUMN_CLASS}>
       <div className="sticky top-6 py-6 space-y-3">
-        <p className="text-[11px] font-semibold text-slate-500 text-center leading-snug">{AD_TITLE}</p>
+        <p className="rounded-xl bg-gradient-to-r from-brand-cyan to-brand-blue px-3 py-2.5 text-center text-sm font-bold leading-snug text-white shadow-lg shadow-brand-blue/30 ring-2 ring-white">
+          {AD_TITLE.slice(0, AD_TITLE.indexOf("("))}
+          <span className="whitespace-nowrap">{AD_TITLE.slice(AD_TITLE.indexOf("("))}</span>
+        </p>
         {filled.map((s) => {
           // eslint-disable-next-line @next/next/no-img-element
-          const img = <img src={s.imageUrl!} alt="Quảng cáo" className="w-full h-auto max-h-[38vh] object-cover block" loading="lazy" />;
+          const img = <img src={s.imageUrl!} alt="Quảng cáo" className="w-full h-auto max-h-[42vh] object-cover block" loading="lazy" />;
           return (
             <div
               key={s.position}
