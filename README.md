@@ -22,6 +22,12 @@ Truy cập:
 - Dashboard: http://localhost:3000
 - Admin: http://localhost:3000/admin/login (email/mật khẩu lấy từ `.env`, mặc định `admin@t1.local` / `changeme123`)
 
+Sau khi pull code có thay đổi schema (ví dụ bảng `AdSlot` cho quảng cáo), chạy `npx prisma db push` một lần.
+
+## Quảng cáo hai bên lề
+
+Admin → **Quản lý quảng cáo** (`/admin/ads`): 4 vị trí, vị trí 1–2 ở lề trái, 3–4 ở lề phải. Mỗi vị trí gồm 1 ảnh banner + link chuyển tiếp. Banner hiển thị cố định (sticky) khi cuộn trên trang chủ và trang chi tiết project, chỉ ở màn hình rộng ≥ 1440px; vị trí không có ảnh sẽ tự ẩn.
+
 ## Deploy lên Vercel
 
 1. Trong Vercel Project Settings → Environment Variables, đảm bảo có: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (Vercel tự thêm khi bạn tạo Postgres Storage và connect vào project), cùng `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`.

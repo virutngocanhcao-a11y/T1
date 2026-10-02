@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon, ChartBarIcon, ArchiveIcon } from "./icons";
+import { GridIcon, LogoutIcon, PlusCircleIcon, ExternalLinkIcon, InboxIcon, ChartBarIcon, ArchiveIcon, MegaphoneIcon } from "./icons";
 
 function NavItem({
   href,
@@ -79,6 +79,12 @@ export default function AdminSidebar({ pendingCount = 0 }: { pendingCount?: numb
           icon={<ArchiveIcon />}
           label="Dọn project cũ"
           active={pathname === "/admin/archive"}
+        />
+        <NavItem
+          href="/admin/ads"
+          icon={<MegaphoneIcon />}
+          label="Quản lý quảng cáo"
+          active={pathname === "/admin/ads"}
         />
         <a
           href="/"

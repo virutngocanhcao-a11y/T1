@@ -119,3 +119,12 @@ export function ExternalLinkIcon({ className = "w-4 h-4" }: { className?: string
     </svg>
   );
 }
+
+export function MegaphoneIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 15l1.5 5M18.5 9.5a3.5 3.5 0 0 1 0 5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

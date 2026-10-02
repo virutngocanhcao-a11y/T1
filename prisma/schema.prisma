@@ -44,3 +44,12 @@ model PageView {
 
   @@index([createdAt])
 }
+
+// Sticky sidebar ad banners on the public site. Exactly 4 fixed slots:
+// positions 1-2 render in the left sidebar, 3-4 in the right sidebar.
+model AdSlot {
+  position  Int      @id
+  imageUrl  String?
+  linkUrl   String?
+  updatedAt DateTime @updatedAt
+}

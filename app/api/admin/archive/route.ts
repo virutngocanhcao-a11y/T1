@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
-import { r2Client, r2Configured } from "@/lib/r2";
+import { deleteR2Image, r2Client, r2Configured } from "@/lib/r2";
 
 const ARCHIVE_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -76,18 +76,6 @@ async function buildBackupBuffer(projects: Awaited<ReturnType<typeof prisma.proj
   }
   const arrayBuffer = await wb.xlsx.writeBuffer();
   return Buffer.from(arrayBuffer);
-}
-
-async function deleteR2Image(url: string) {
-  if (!r2Configured || !r2Client || !process.env.R2_PUBLIC_URL) return;
-  const prefix = `${process.env.R2_PUBLIC_URL}/`;
-  if (!url.startsWith(prefix)) return;
-  const key = url.slice(prefix.length);
-  try {
-    await r2Client.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key }));
-  } catch (err) {
-    console.error("Failed to delete R2 object", key, err);
-  }
 }
 
 export async function POST() {
