@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
 function TikTokIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -54,13 +59,46 @@ function SignatureItems() {
   );
 }
 
+const DISMISS_KEY = "t1_signature_dismissed";
+
 export default function SiteSignature() {
+  const pathname = usePathname();
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === "1") setDismissed(true);
+    } catch {}
+  }, []);
+
+  function dismiss() {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {}
+  }
+
+  if (dismissed) return null;
+
+  // Admin pages have their own sticky sidebar, so the banner stays in normal flow there.
+  const stickyClass = pathname.startsWith("/admin") ? "" : "sticky top-0 z-50";
+
   return (
-    <div className="w-full bg-gradient-to-r from-brand-cyan to-brand-blue overflow-hidden">
-      <div className="flex w-max animate-marquee py-1.5 hover:[animation-play-state:paused]">
+    <div className={`${stickyClass} relative w-full bg-gradient-to-r from-brand-cyan to-brand-blue overflow-hidden`}>
+      <div className="flex w-max animate-marquee py-1.5 pr-10 hover:[animation-play-state:paused]">
         <SignatureItems />
         <SignatureItems />
       </div>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Tắt banner"
+        className="absolute right-0 top-0 h-full w-9 flex items-center justify-center text-white/90 hover:text-white bg-gradient-to-l from-brand-blue via-brand-blue/90 to-transparent"
+      >
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
     </div>
   );
 }
