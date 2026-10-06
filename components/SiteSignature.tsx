@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 function TikTokIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
@@ -59,24 +59,10 @@ function SignatureItems() {
   );
 }
 
-const DISMISS_KEY = "t1_signature_dismissed";
-
 export default function SiteSignature() {
   const pathname = usePathname();
+  // Dismissal is intentionally not persisted: reloading the page brings the banner back.
   const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(DISMISS_KEY) === "1") setDismissed(true);
-    } catch {}
-  }, []);
-
-  function dismiss() {
-    setDismissed(true);
-    try {
-      sessionStorage.setItem(DISMISS_KEY, "1");
-    } catch {}
-  }
 
   if (dismissed) return null;
 
@@ -91,7 +77,7 @@ export default function SiteSignature() {
       </div>
       <button
         type="button"
-        onClick={dismiss}
+        onClick={() => setDismissed(true)}
         aria-label="Tắt banner"
         className="absolute right-0 top-0 h-full w-9 flex items-center justify-center text-white/90 hover:text-white bg-gradient-to-l from-brand-blue via-brand-blue/90 to-transparent"
       >
