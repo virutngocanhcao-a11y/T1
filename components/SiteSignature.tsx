@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 function TikTokIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -55,8 +59,12 @@ function SignatureItems() {
 }
 
 export default function SiteSignature() {
+  const pathname = usePathname();
+  // Admin pages have their own sticky sidebar, so the banner stays in normal flow there.
+  const stickyClass = pathname.startsWith("/admin") ? "" : "sticky top-0 z-50";
+
   return (
-    <div className="w-full bg-gradient-to-r from-brand-cyan to-brand-blue overflow-hidden">
+    <div className={`${stickyClass} w-full bg-gradient-to-r from-brand-cyan to-brand-blue overflow-hidden`}>
       <div className="flex w-max animate-marquee py-1.5 hover:[animation-play-state:paused]">
         <SignatureItems />
         <SignatureItems />
