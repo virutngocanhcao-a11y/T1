@@ -1,6 +1,5 @@
 import { AD_TITLE, LEFT_AD_POSITIONS, RIGHT_AD_POSITIONS, type AdSlotDTO } from "@/lib/ads";
 import { getAdSlots } from "@/lib/adSlots";
-import FloatingAd from "./FloatingAd";
 
 // Fill the free margin beside the 1280px content column (min 160px, max 340px).
 const COLUMN_CLASS = "hidden min-[1440px]:block shrink-0 w-[clamp(160px,calc((100vw_-_1344px)/2),340px)]";
@@ -57,7 +56,6 @@ export default async function SideAds({ children }: { children: React.ReactNode 
       <AdColumn slots={slots.filter((s) => LEFT_AD_POSITIONS.includes(s.position))} />
       <div className="flex-1 min-w-0">{children}</div>
       <AdColumn slots={slots.filter((s) => RIGHT_AD_POSITIONS.includes(s.position))} />
-      <FloatingAd ads={slots.filter((s) => s.imageUrl)} title={AD_TITLE} />
     </div>
   );
 }

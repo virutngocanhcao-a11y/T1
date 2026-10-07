@@ -56,10 +56,10 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <header className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 shrink-0 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold">T1</div>
-          <nav className="flex gap-5 text-sm font-medium text-slate-600 whitespace-nowrap">
+          <div className="w-9 h-9 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold">T1</div>
+          <nav className="flex gap-5 text-sm font-medium text-slate-600">
             <button
               onClick={() => setCategory(null)}
               className={category === null ? "text-slate-900 font-semibold" : "hover:text-slate-900"}
@@ -77,12 +77,12 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-3">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search"
-            className="rounded-full border border-slate-200 px-4 py-1.5 text-sm min-w-0 flex-1 sm:flex-none sm:w-64 focus:outline-none focus:ring-2 focus:ring-brand-cyan"
+            className="rounded-full border border-slate-200 px-4 py-1.5 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-brand-cyan"
           />
           <SubmitProjectModal />
         </div>
@@ -90,8 +90,8 @@ export default function DashboardClient({ projects }: { projects: ProjectDTO[] }
 
       <HeroBanner />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold">T1 2026 Fan Project Archive</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold">T1 2026 Fan Project Archive</h1>
         <div className="flex gap-2 text-sm">
           <span className="rounded-full border border-brand-cyan/40 bg-white px-4 py-1.5">
             Total Projects: <b>{filtered.length}</b>

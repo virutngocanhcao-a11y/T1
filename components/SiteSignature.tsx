@@ -58,13 +58,8 @@ export default function SiteSignature() {
   return (
     <div className="w-full bg-gradient-to-r from-brand-cyan to-brand-blue overflow-hidden">
       <div className="flex w-max animate-marquee py-1.5 hover:[animation-play-state:paused]">
-        {/* Each group is at least one viewport wide so the loop never shows a gap on wide screens. */}
-        <div className="flex shrink-0 items-center justify-around min-w-[100vw]">
-          <SignatureItems />
-        </div>
-        <div className="flex shrink-0 items-center justify-around min-w-[100vw]" aria-hidden="true">
-          <SignatureItems />
-        </div>
+        <SignatureItems />
+        <SignatureItems />
       </div>
     </div>
   );
