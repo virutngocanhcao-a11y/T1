@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import type { TrafficDay } from "@/components/admin/TrafficReport";
 import { toProjectDTO } from "@/lib/toProjectDTO";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,16 @@ export default async function AnalyticsPage() {
   });
   const dtos = projects.map(toProjectDTO);
 
+  // Page views per Vietnam (UTC+7) calendar day; createdAt is stored as UTC.
+  const traffic = await prisma.$queryRaw<TrafficDay[]>`
+    SELECT to_char(("createdAt" + interval '7 hours')::date, 'YYYY-MM-DD') AS day,
+           COUNT(*)::int AS total,
+           (COUNT(*) FILTER (WHERE path = '/'))::int AS home,
+           (COUNT(*) FILTER (WHERE path LIKE '/project/%'))::int AS project
+    FROM "PageView"
+    GROUP BY 1
+    ORDER BY 1`;
+
   return (
     <div className="max-w-[1600px] mx-auto">
       <div className="mb-1">
@@ -21,7 +32,7 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="mt-6">
-        <AnalyticsDashboard projects={dtos} />
+        <AnalyticsDashboard projects={dtos} traffic={traffic} />
       </div>
     </div>
   );

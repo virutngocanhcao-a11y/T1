@@ -16,9 +16,10 @@ import {
 } from "recharts";
 import type { ValueType } from "recharts/types/component/DefaultTooltipContent";
 import type { ProjectDTO } from "@/lib/types";
-import { MEMBERS } from "@/lib/constants";
+import { CATEGORIES, MEMBERS } from "@/lib/constants";
 import { hasTag } from "@/lib/filterProjects";
 import { MEMBER_CHART_COLORS } from "@/lib/memberColor";
+import TrafficReport, { type TrafficDay } from "./TrafficReport";
 
 type Preset = "7d" | "30d" | "90d" | "year" | "all" | "custom";
 
@@ -49,8 +50,9 @@ function inRange(dateIso: string | null, from: Date | null, to: Date | null): bo
   return true;
 }
 
-export default function AnalyticsDashboard({ projects }: { projects: ProjectDTO[] }) {
+export default function AnalyticsDashboard({ projects, traffic }: { projects: ProjectDTO[]; traffic: TrafficDay[] }) {
   const [preset, setPreset] = useState<Preset>("all");
+  const [category, setCategory] = useState<string | null>(null);
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
 
@@ -64,7 +66,10 @@ export default function AnalyticsDashboard({ projects }: { projects: ProjectDTO[
     return presetRange(preset);
   }, [preset, customFrom, customTo]);
 
-  const withDates = useMemo(() => projects.filter((p) => p.startDate), [projects]);
+  const withDates = useMemo(
+    () => projects.filter((p) => p.startDate && (!category || p.category === category)),
+    [projects, category]
+  );
 
   const filtered = useMemo(() => withDates.filter((p) => inRange(p.startDate, from, to)), [withDates, from, to]);
 
@@ -127,9 +132,28 @@ export default function AnalyticsDashboard({ projects }: { projects: ProjectDTO[
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <h2 className="text-lg font-semibold text-gray-900">Thống kê project</h2>
+        <div className="flex flex-wrap gap-1">
+          {[null, ...CATEGORIES].map((c) => (
+            <button
+              key={c ?? "all"}
+              onClick={() => setCategory(c)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                category === c ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {c ?? "Tất cả loại"}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid sm:grid-cols-3 gap-4">
         <div className="rounded-xl border border-gray-200 bg-white p-5">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">Tổng project</p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+            Tổng project{category ? ` ${category}` : ""}
+          </p>
           <p className="text-3xl font-bold text-gray-900">{filtered.length}</p>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-5">
@@ -220,6 +244,8 @@ export default function AnalyticsDashboard({ projects }: { projects: ProjectDTO[
           ))}
         </div>
       </div>
+
+      <TrafficReport daily={traffic} from={from} to={to} />
     </div>
   );
 }
