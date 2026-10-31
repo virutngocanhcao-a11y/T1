@@ -10,7 +10,9 @@ import ProjectCountdownBox from "@/components/ProjectCountdownBox";
 import VisitorCounter from "@/components/VisitorCounter";
 import SideAds from "@/components/SideAds";
 
-export const revalidate = 60;
+// Admin edits call revalidatePath() so content updates immediately; this is only a fallback
+// refresh (status labels are recomputed client-side). Kept long to save Vercel CPU.
+export const revalidate = 3600;
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

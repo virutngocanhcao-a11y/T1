@@ -15,6 +15,8 @@ export default function ProjectCard({ project }: { project: ProjectDTO }) {
   return (
     <Link
       href={`/project/${project.id}`}
+      // Viewport prefetch would request every visible project page on each home visit.
+      prefetch={false}
       className="rounded-2xl border border-brand-cyan/30 bg-white shadow-card overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-transform"
     >
       <div className="relative h-40 bg-slate-100 flex items-center justify-center overflow-hidden">

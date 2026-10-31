@@ -9,13 +9,37 @@ export default function VisitorCounter() {
   useEffect(() => {
     if (tracked.current) return;
     tracked.current = true;
-    fetch("/api/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: window.location.pathname }),
-    })
+
+    // Count each page once per browser session; reloads/back-navigation reuse the last
+    // numbers instead of invoking a serverless function again (saves Vercel CPU).
+    const path = window.location.pathname;
+    const seenKey = `pv:${path}`;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(seenKey) === "1";
+      const last = sessionStorage.getItem("pv:stats");
+      if (seen && last) {
+        setStats(JSON.parse(last));
+        return;
+      }
+    } catch {}
+
+    const req = seen
+      ? fetch("/api/track")
+      : fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path }),
+        });
+    req
       .then((res) => res.json())
-      .then((data) => setStats(data))
+      .then((data) => {
+        setStats(data);
+        try {
+          sessionStorage.setItem(seenKey, "1");
+          sessionStorage.setItem("pv:stats", JSON.stringify(data));
+        } catch {}
+      })
       .catch(() => {});
   }, []);
 

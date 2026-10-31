@@ -7,12 +7,23 @@ import VisitorCounter from "./VisitorCounter";
 import SubmitProjectModal from "./SubmitProjectModal";
 import HeroBanner from "./HeroBanner";
 import type { ProjectDTO } from "@/lib/types";
-import { CATEGORIES, MEMBERS, REGIONS, STATUSES } from "@/lib/constants";
+import { CATEGORIES, MEMBERS, REGIONS, STATUSES, computeStatus } from "@/lib/constants";
 import { matchesFilters } from "@/lib/filterProjects";
 
 const PAGE_SIZE = 12;
 
-export default function DashboardClient({ projects }: { projects: ProjectDTO[] }) {
+export default function DashboardClient({ projects: initialProjects }: { projects: ProjectDTO[] }) {
+  // The page is cached for hours, so the server-computed status can be stale.
+  // Recompute it in the browser after hydration (keeps server/client markup identical).
+  const [projects, setProjects] = useState(initialProjects);
+  useEffect(() => {
+    setProjects(
+      initialProjects.map((p) => ({
+        ...p,
+        status: computeStatus(p.startDate ? new Date(p.startDate) : null, p.endDate ? new Date(p.endDate) : null),
+      }))
+    );
+  }, [initialProjects]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [member, setMember] = useState<string | null>(null);
